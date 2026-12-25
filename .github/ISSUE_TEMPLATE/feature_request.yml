@@ -1,0 +1,41 @@
+name: 功能建议
+description: 提出产品或工程改进建议
+title: "[Feature] "
+labels: ["enhancement", "triage"]
+body:
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 目标平台
+      options:
+        - Web / PWA
+        - iPhone 原生版（SwiftUI）
+        - 两个版本通用能力
+        - 工程与 DevOps
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 用户场景 / 要解决的问题
+      description: 先讲谁遇到什么困难，再讲希望加什么功能
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      placeholder: 什么情况下可以认为这个功能已完成？请写可验证的行为。
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: 边界、隐私与合规影响（如适用）
+      description: 涉及定位、陌生人社交、聊天、UGC、支付或通知时请特别说明

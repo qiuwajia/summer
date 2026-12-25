@@ -1,46 +1,86 @@
 # Summer · 找个狗友一起遛狗
 
-一个帮助狗主人在附近找到遛狗搭子、约着一起遛狗的产品。核心场景：发现附近的遛狗局、查看宠物友好场所、发起约遛、报名参与、狗友聊天，并通过游戏化任务帮助新人快速融入圈子。
+[![CI](https://github.com/qiuwajia/summer/actions/workflows/ci.yml/badge.svg)](https://github.com/qiuwajia/summer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/qiuwajia/summer)](https://github.com/qiuwajia/summer/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-本仓库包含两个版本：
+Summer 是一个面向狗主人的遛狗社交产品原型：发现附近遛狗局、探索宠物友好场所、发起或加入约遛、与狗友沟通，并通过游戏化任务帮助新人快速融入圈子。
 
-| 目录 | 说明 | 技术栈 |
-|---|---|---|
-| [`pawpal/`](pawpal/) | Web 版（PWA，可添加到 iPhone 主屏幕） | 原生 HTML/CSS/JS，localStorage |
-| [`pawpal-ios/`](pawpal-ios/) | iPhone 原生版 | SwiftUI，iOS 17+，MapKit |
+> **当前状态**：产品原型 / 演示阶段。数据为本地内置演示数据，不包含真实多人在线后端。请勿将演示数据视为真实用户或真实场所信息。
 
-## 功能
+## 仓库结构
+
+本仓库同时包含 Web 演示版与 iPhone 原生版：
+
+| 目录 | 版本 | 技术栈 | 持久化 |
+|---|---|---|---|
+| [`pawpal/`](pawpal/) | Web / PWA | HTML、CSS、原生 JavaScript | `localStorage`（key：`summer_state_v1`） |
+| [`pawpal-ios/`](pawpal-ios/) | iPhone 原生版 | SwiftUI、MapKit，iOS 17+ | App Documents 下的 JSON 文件 |
+
+> 目录名 `pawpal/` 是项目早期命名留下的内部路径，产品名称统一为 **Summer**；为减少历史链接和脚本失效，暂不强制迁移目录。
+
+## 核心功能
 
 - **发现**：附近遛狗局、一键报名、推荐遛狗场所、附近狗友打招呼
 - **地图**：原生版使用 MapKit 展示狗狗与场所标注
 - **发起**：选择狗狗、活动类型、地点、时间、人数与可见性
-- **消息**：会话列表与聊天
-- **我的**：档案、狗狗、等级与徽章
-- **任务系统**：5 步新手引导链、每日随机任务、等级、徽章、连续天数
+- **消息**：会话列表与聊天演示
+- **我的**：狗狗档案、用户等级与徽章
+- **任务系统**：5 步新手任务链、按日期种子抽取的每日任务、等级、徽章、连续天数与升级弹窗
 
 ## 快速开始
 
-### Web 版
+### Web / PWA 版
 
 ```bash
 cd pawpal
 python3 -m http.server 8000
 ```
 
-浏览器打开 `http://localhost:8000`。详细说明见 [`pawpal/`](pawpal/)。
+浏览器访问 <http://localhost:8000>。添加到 iPhone 主屏幕后将以独立窗口形态运行。
 
 ### iPhone 原生版
 
-用 Xcode 打开 `pawpal-ios/Summer.xcodeproj`，选择模拟器或真机后按 `⌘ + R`。
+环境要求：Xcode 27+（项目最低部署目标为 iOS 17.0）。
 
-首次使用 Xcode 前需同意许可协议：`sudo xcodebuild -license accept`。详细说明与后端接入点见 [`pawpal-ios/README.md`](pawpal-ios/README.md)。
+```bash
+open pawpal-ios/Summer.xcodeproj
+```
 
-## 架构说明
+在 Xcode 中选择 iPhone 模拟器后按 `⌘ + R`。详细架构与后端接入点见 [`pawpal-ios/README.md`](pawpal-ios/README.md)。
 
-两个版本当前均使用本地持久化（Web 版 localStorage，原生版 JSON 文件），内置演示数据。原生版通过 `Repository` 协议抽象了数据层——接入真实后端时只需新增一个遵守该协议的实现并替换注入，界面层无需改动。
+命令行构建：
 
-若要实现真实的多用户在线约遛，需要后端提供：用户认证、活动/报名/消息实时同步、推送通知。
+```bash
+cd pawpal-ios
+xcodebuild -project Summer.xcodeproj -scheme Summer \
+  -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
 
-## 素材
+## 架构与后端扩展
 
-图片素材由 AI 生成，仅用于演示。
+两个版本当前均使用本地数据层。原生版通过 `Repository` 协议隔离读写；接入真实后端时，应把接口升级为按业务领域读写的异步方法（创建活动、报名、查询会话、发送消息等），避免多人场景下整包覆盖数据。
+
+真实多人在线版本还需要：账号认证、权限隔离、活动/报名/消息同步、推送通知、内容安全审核、举报与拉黑，以及线下活动安全机制。
+
+## 项目维护
+
+- 贡献规范：[`CONTRIBUTING.md`](CONTRIBUTING.md)
+- 维护、版本与发布流程：[`docs/MAINTENANCE.md`](docs/MAINTENANCE.md)
+- 版本变更记录：[`CHANGELOG.md`](CHANGELOG.md)
+- 安全问题报告：[`SECURITY.md`](SECURITY.md)
+- 行为准则：[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+
+提交代码前请运行本地检查：
+
+```bash
+node --check pawpal/js/data.js
+node --check pawpal/js/app.js
+node scripts/validate-web.mjs
+```
+
+## 素材与许可
+
+演示图片由 AI 生成，仅用于产品演示。代码与文档采用 [MIT License](LICENSE) 开源；开源代码不构成对真实社交服务安全性或审核合规性的保证。

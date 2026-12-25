@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-check:
+    name: web-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: JavaScript syntax check
+        run: |
+          node --check pawpal/js/data.js
+          node --check pawpal/js/app.js
+
+      - name: Validate web data, assets and quest logic
+        run: node scripts/validate-web.mjs
+
+  ios-build:
+    name: ios-build
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Verify generated Xcode project is in sync
+        working-directory: pawpal-ios
+        run: |
+          python3 generate_project.py
+          plutil -lint Summer.xcodeproj/project.pbxproj
+          git diff --exit-code -- Summer.xcodeproj/project.pbxproj
+
+      - name: Build Summer for iOS Simulator
+        working-directory: pawpal-ios
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -project Summer.xcodeproj -scheme Summer \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/summer-derived-data \
+            CODE_SIGNING_ALLOWED=NO build | tee /tmp/summer-ios-build.log
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summer-ios-build-log
+          path: /tmp/summer-ios-build.log
+          retention-days: 7
