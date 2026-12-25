@@ -41,7 +41,7 @@ python3 -m http.server 8000
 
 ### iPhone 原生版
 
-环境要求：Xcode 27+（项目最低部署目标为 iOS 17.0）。
+环境要求：Xcode 16+（本机使用 Xcode 27 验证，CI 使用 `macos-14` 做兼容构建；项目最低部署目标为 iOS 17.0）。
 
 ```bash
 open pawpal-ios/Summer.xcodeproj
