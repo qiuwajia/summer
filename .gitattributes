@@ -1,0 +1,14 @@
+# 默认使用 LF 换行，避免跨平台脚本/PBX 文件差异
+* text=auto eol=lf
+
+# 二进制资源
+*.png binary
+*.jpg binary
+*.jpeg binary
+
+# 工程与脚本文件
+*.pbxproj text eol=lf
+*.xcscheme text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf

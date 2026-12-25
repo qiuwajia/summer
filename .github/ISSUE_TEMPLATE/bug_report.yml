@@ -1,0 +1,55 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+title: "[Bug] "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 受影响版本
+      options:
+        - Web / PWA
+        - iPhone 原生版（SwiftUI）
+        - 两个版本都有
+        - 仓库 / CI / 工程配置
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      placeholder: 例如：iPhone 16 Pro 模拟器 / iOS 27.2 / Xcode 27.2，或 Safari macOS
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 按 1、2、3 列出最小复现步骤
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 观察到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或错误信息
+      description: 请删除 token、手机号、精确位置等敏感信息
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已搜索现有 Issue，确认不是重复问题
+          required: true
+        - label: 未包含真实用户隐私数据或访问凭据
+          required: true

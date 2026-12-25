@@ -1,0 +1,53 @@
+name: iOS Build (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# 手动触发的 macOS 构建门禁。
+# 当前账号的 macOS hosted 任务曾在未分配 runner、无执行日志的情况下被取消，
+# 因此不把未验证通过的平台结果设为 PR 必过状态。iOS 改动在合并前仍需按
+# CONTRIBUTING.md 在本地 Mac 完成 xcodebuild 验证。
+jobs:
+  ios-build:
+    name: ios-build
+    runs-on: macos-14
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Verify generated Xcode project is in sync
+        working-directory: pawpal-ios
+        run: |
+          python3 generate_project.py
+          plutil -lint Summer.xcodeproj/project.pbxproj
+          git diff --exit-code -- Summer.xcodeproj/project.pbxproj
+
+      - name: Build Summer for iOS Simulator
+        working-directory: pawpal-ios
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -project Summer.xcodeproj -scheme Summer \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/summer-derived-data \
+            CODE_SIGNING_ALLOWED=NO build | tee /tmp/summer-ios-build.log
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summer-ios-build-log
+          path: /tmp/summer-ios-build.log
+          retention-days: 7
