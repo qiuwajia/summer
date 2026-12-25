@@ -33,12 +33,14 @@
 
 ## 3. CI 质量门禁
 
-`.github/workflows/ci.yml` 包含两个必须通过的检查：
+自动化门禁分两部分：
 
-- **`web-check`**：JS 语法检查、`manifest.json` 合法性、种子数据结构/唯一性校验、HTML 本地资源引用检查、核心任务纯函数确定性测试。
-- **`ios-build`**：运行 `generate_project.py` 检查工程文件是否同步，并用 `xcodebuild` 做模拟器构建（不签名）。共享 Scheme 位于 `Summer.xcodeproj/xcshareddata/`。
+- **`CI / web-check`（每个 PR 与 push 到 `main` 自动运行、必过）**：JS 语法检查、`manifest.json` 合法性、种子数据结构/唯一性校验、HTML 本地资源引用检查、核心任务纯函数确定性测试。
+- **`iOS Build (manual)`（手动触发的补充构建）**：运行 `generate_project.py` 检查工程文件是否同步，并用 `xcodebuild` 做模拟器构建（不签名）。共享 Scheme 位于 `Summer.xcodeproj/xcshareddata/`。
 
-合并规则：`main` 需要上述状态检查通过、分支保持最新、对话全部解决；历史保持线性。
+**iOS 改动的合并前硬性要求**仍是在本地 Mac 跑通 `xcodebuild`（命令见 `CONTRIBUTING.md`），并在 PR 描述中写明结果，因为当前账号的 GitHub 托管 macOS job 曾在**未分配 runner、无执行日志**的情况下被取消；本机验证已证实源码和工程文件能构建。设置 `main` 分支保护时只把实际能稳定运行的 `web-check` 作为必需远端检查。待获得稳定 self-hosted Mac runner 或托管 runner 恢复后，再把 `ios-build` 改回 PR 自动触发并加入必需检查。
+
+合并规则：`web-check` 状态检查通过、涉及 iOS 改动时已提供本地 `xcodebuild` 验证结果、对话全部解决；`main` 历史保持线性。
 
 ## 4. 版本号与发布
 

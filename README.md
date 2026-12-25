@@ -73,13 +73,15 @@ xcodebuild -project Summer.xcodeproj -scheme Summer \
 - 安全问题报告：[`SECURITY.md`](SECURITY.md)
 - 行为准则：[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
-提交代码前请运行本地检查：
+提交代码前请运行本地检查（PR 会自动运行 Web 检查）：
 
 ```bash
 node --check pawpal/js/data.js
 node --check pawpal/js/app.js
 node scripts/validate-web.mjs
 ```
+
+涉及 iOS 的改动还必须在本地 Mac 跑通上面的 `xcodebuild`；仓库另提供手动触发的 `iOS Build (manual)` 工作流（`workflow_dispatch`）作为远端补充验证。当前账号的托管 macOS job 在调度层未分配 runner 就被取消，因此不将其伪装成已通过检查或设为自动阻断项。
 
 ## 素材与许可
 
