@@ -36,3 +36,11 @@ jobs:
 
       - name: Validate web data, assets and quest logic
         run: node scripts/validate-web.mjs
+
+      - name: Install chat server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run chat server API and WebSocket integration tests
+        working-directory: server
+        run: npm test

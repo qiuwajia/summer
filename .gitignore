@@ -29,3 +29,9 @@ __pycache__/
 
 # 本地工具（下载的 CLI 等，不入库）
 .tools/
+
+# Node.js 后端
+node_modules/
+server/data/*.sqlite
+server/data/*.sqlite-*
+server/data/*.log

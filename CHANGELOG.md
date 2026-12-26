@@ -4,6 +4,29 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+### Added
+
+- 自建实时社交聊天后端（`server/`，Issue #9）：
+  - Node.js 22 内置 `node:sqlite`（WAL 持久化）+ 单一第三方依赖 `ws@8.23.4`，无需外部云服务配额，本地运行成本 ¥0。
+  - 邮箱 + 密码注册登录（`crypto.scrypt` 加盐哈希 + 常量时间比较）、30 天会话令牌、注销与当前用户查询；支持同一账号多设备同时在线。
+  - 好友系统：搜索用户、发送申请、实时收到申请、同意/拒绝；双向同时申请自动互加好友；非好友禁止发起单聊。
+  - 会话与消息：单聊（防重复 `direct_key`）、群聊（创建群、邀请好友入群、群成员查询）、历史消息分页上限、已读上报与未读计数、发送者昵称与头像冗余展示。
+  - WebSocket `/ws` 实时推送（`new_message`、`friend_request`、`friend_request_update`、`friend_accepted`、`conversation_added`、`ready`/`pong`），支持 `?token=` 或 Bearer 头认证，非群成员读写一律 403。
+  - 内置网页聊天测试台（`server/public/index.html`）与一键启动脚本 `scripts/start-summer-server.sh`；支持 `PORT`/`HOST`/`DB_PATH` 环境变量。
+- iOS 原生版接入真实社交后端（`pawpal-ios/`）：
+  - 新增 `CloudModels`、`CloudAPIClient`（自动补协议、默认区分模拟器 `127.0.0.1` 与真机局域网 IP）、`RealtimeSocketClient`（原生 `URLSessionWebSocketTask`、指数退避重连、20s 心跳）、`KeychainTokenStore` 与 `@MainActor CloudChatStore`。
+  - 消息 Tab 重构为云端会话 / 好友 / 申请三段列表：未登录显示邮箱密码登录/注册页（可切换注册与登录），支持搜索狗友发申请、实时申请角标、同意后自动进入私聊、右上角 `+` 菜单发起私聊/建群、群信息弹窗、未读红点与底部 Tab 角标。
+  - 聊天页实时气泡（对方昵称与头像、自己右侧渐变气泡）、发送消息继续触发 `sendChat` 任务追踪（新手任务 `ob5` 与每日任务 `dq_chat` 正常完成）。
+  - 聊天服务器地址可在 App 内随时修改并持久化；`Info.plist` 补充本地网络权限说明与局域网 HTTP ATS 配置；版本号升至 `0.4.0`。
+  - 新增测试：`scripts/test-ios-cloud.sh`（11 项模型/事件/去重/URL 断言）、`scripts/test-ios-cloud-ui.sh` 与 `server/test/ui-test-harness.mjs`（纯 UI XCUITest + Mac 端 Bob 真实 WebSocket 端到端校验）；后端 `server/test/chat.test.mjs` 4 组集成测试纳入 PR 门禁 `web-check`。
+
+### Fixed
+
+- 修复会话列表接口 `lastMessage` 未关联用户表导致缺少 `senderName`/`senderEmoji`、客户端解码失败从而刷新不到会话与群标题的问题。
+- 修复私聊/建群返回的会话未立即写入本地列表、以及建群弹窗关闭后立即 push 导航产生竞态的问题（即时本地 upsert + 关弹窗收键盘后延迟跳转）。
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
@@ -54,7 +77,8 @@
 - 修复 Web 版狗头像撑破卡片、聊天页底部 TabBar 透出、任务连续完成判定顺序问题。
 - 修复 iOS 工程生成脚本的构建配置 `name` 缺失与源文件路径扁平化问题；模拟器及未签名真机均构建成功。
 
-[Unreleased]: https://github.com/qiuwajia/summer/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/qiuwajia/summer/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/qiuwajia/summer/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/qiuwajia/summer/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/qiuwajia/summer/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/qiuwajia/summer/releases/tag/v0.1.0
