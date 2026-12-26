@@ -3,10 +3,15 @@ import MapKit
 
 struct MapView: View {
     @EnvironmentObject var app: AppState
-    @State private var position = MapCameraPosition.region(
-        MKCoordinateRegion(
-            center: CLLocationCoordinate2D(latitude: 31.1868, longitude: 121.4637),
-            span: MKCoordinateSpan(latitudeDelta: 0.035, longitudeDelta: 0.035)
+    @StateObject private var location = LocationManager()
+    // 使用 MapKit 原生 .userLocation 追踪模式：由系统平滑跟随蓝点并保持居中，避免手动 region 动画打断造成偏移
+    @State private var position = MapCameraPosition.userLocation(
+        followsHeading: false,
+        fallback: .region(
+            MKCoordinateRegion(
+                center: CLLocationCoordinate2D(latitude: 31.1868, longitude: 121.4637),
+                span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)
+            )
         )
     )
     @State private var selectedWalk: Walk?
@@ -28,6 +33,8 @@ struct MapView: View {
     var body: some View {
         ZStack {
             Map(position: $position) {
+                UserAnnotation()
+
                 ForEach(SeedData.places) { place in
                     if let pin = placePins.first(where: { $0.id == place.id }) {
                         Annotation(place.name, coordinate: CLLocationCoordinate2D(latitude: pin.lat, longitude: pin.lon)) {
@@ -65,23 +72,38 @@ struct MapView: View {
                     Image(systemName: "magnifyingglass").foregroundColor(Theme.muted)
                     Text("搜索这一带...").font(.system(size: 14)).foregroundColor(Theme.muted)
                     Spacer()
+                    if location.isLocating {
+                        Text("定位中...").font(.system(size: 11)).foregroundColor(Theme.orangeDeep)
+                    }
                 }
                 .padding(.horizontal, 14).frame(height: 44).background(.white)
                 .clipShape(RoundedRectangle(cornerRadius: 15)).padding(.horizontal, 16).padding(.top, 8)
+
+                if let err = location.lastErrorMessage {
+                    HStack(spacing: 8) {
+                        Image(systemName: "location.slash.fill").font(.system(size: 12)).foregroundColor(Theme.coral)
+                        Text(err).font(.system(size: 11.5)).foregroundColor(Theme.ink2).lineLimit(2)
+                        Spacer()
+                        Button(action: openSystemSettings) {
+                            Text("去设置").font(.system(size: 11.5, weight: .bold)).foregroundColor(Theme.orangeDeep)
+                        }
+                    }
+                    .padding(10)
+                    .background(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 16).padding(.top, 6)
+                }
+
                 Spacer()
                 HStack {
                     Spacer()
                     VStack(spacing: 10) {
-                        Button(action: {
-                            withAnimation { position = .region(MKCoordinateRegion(
-                                center: CLLocationCoordinate2D(latitude: 31.1868, longitude: 121.4637),
-                                span: MKCoordinateSpan(latitudeDelta: 0.035, longitudeDelta: 0.035)))
-                            }
-                            app.showToast("已定位到：徐汇滨江")
-                        }) {
-                            Image(systemName: "location.fill").font(.system(size: 19)).foregroundColor(Theme.ink)
+                        Button(action: locateMeTapped) {
+                            Image(systemName: "location.fill").font(.system(size: 19))
+                                .foregroundColor(Theme.orangeDeep)
                                 .frame(width: 42, height: 42).background(.white).clipShape(RoundedRectangle(cornerRadius: 13))
                         }
+                        .accessibilityIdentifier("map-locate-me-btn")
                     }.padding(.trailing, 16)
                 }
                 Button(action: { onOpenPlace(SeedData.places[0]) }) {
@@ -96,10 +118,42 @@ struct MapView: View {
                 sheet
             }
         }
-        .onAppear { app.track("viewMap") }
+        .onAppear {
+            app.track("viewMap")
+            location.requestCurrentLocation()
+        }
+        .onDisappear { location.stopUpdating() }
         .sheet(item: $selectedWalk) { walk in
             WalkDetailSheet(walk: walk, onOpenChat: { onOpenWalk(walk) }).environmentObject(app)
         }
+    }
+
+
+    private func openSystemSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    private func locateMeTapped() {
+        if location.authorizationStatus == .denied || location.authorizationStatus == .restricted {
+            openSystemSettings()
+            return
+        }
+        location.requestCurrentLocation()
+        let fallbackCenter = location.currentLocation?.coordinate
+            ?? CLLocationCoordinate2D(latitude: 31.1868, longitude: 121.4637)
+        withAnimation {
+            position = .userLocation(
+                followsHeading: false,
+                fallback: .region(
+                    MKCoordinateRegion(
+                        center: fallbackCenter,
+                        span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)
+                    )
+                )
+            )
+        }
+        app.showToast("已定位到你的当前位置")
     }
 
     private var sheet: some View {
