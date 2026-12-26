@@ -14,7 +14,7 @@ final class LocationManager: NSObject, ObservableObject {
     override init() {
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.desiredAccuracy = kCLLocationAccuracyBest
         authorizationStatus = manager.authorizationStatus
     }
 
@@ -57,8 +57,8 @@ extension LocationManager: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let latest = locations.last else { return }
-        // 过滤精度异常（如 ±50km 基站粗定位占位）或过旧缓存
-        guard latest.horizontalAccuracy >= 0, latest.horizontalAccuracy <= 1000 else { return }
+        // 过滤精度异常的粗定位（如 ±500m~50km 基站缓存定位）或过旧缓存，避免先跳到错误坐标
+        guard latest.horizontalAccuracy >= 0, latest.horizontalAccuracy <= 200 else { return }
         currentLocation = latest
         isLocating = false
         lastErrorMessage = nil

@@ -119,22 +119,37 @@ struct MapView: View {
             app.track("viewMap")
             location.requestCurrentLocation()
         }
+        .task {
+            // 室内弱信号兜底：8 秒内若未拿到高精度定位，用当前最优位置居中一次
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            guard !Task.isCancelled, !hasAutoCenteredOnUser, let loc = location.currentLocation else { return }
+            hasAutoCenteredOnUser = true
+            centerOnUser(loc.coordinate)
+        }
         .onDisappear { location.stopUpdating() }
         .onReceive(location.$currentLocation) { loc in
-            guard let loc, !hasAutoCenteredOnUser else { return }
+            // 等拿到精度 ≤100m 的可靠定位后再自动居中一次，防止粗定位把镜头带偏后蓝点偏离中心
+            guard let loc, !hasAutoCenteredOnUser, loc.horizontalAccuracy <= 100 else { return }
             hasAutoCenteredOnUser = true
-            centerOn(loc.coordinate)
+            centerOnUser(loc.coordinate)
         }
         .sheet(item: $selectedWalk) { walk in
             WalkDetailSheet(walk: walk, onOpenChat: { onOpenWalk(walk) }).environmentObject(app)
         }
     }
 
-    private func centerOn(_ coord: CLLocationCoordinate2D) {
+    private func centerOnUser(_ coord: CLLocationCoordinate2D) {
+        let delta = 0.012
+        // 地图下方被「附近正在发生」卡片与搜索栏遮挡，将镜头中心略向南偏移，
+        // 让蓝点落在上方开放可视区域的正中（约屏幕高度的 43% 处）而非几何全屏中心。
+        let mapCameraCenter = CLLocationCoordinate2D(
+            latitude: coord.latitude - delta * 0.07,
+            longitude: coord.longitude
+        )
         withAnimation {
             position = .region(MKCoordinateRegion(
-                center: coord,
-                span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)
+                center: mapCameraCenter,
+                span: MKCoordinateSpan(latitudeDelta: delta, longitudeDelta: delta)
             ))
         }
     }
@@ -150,7 +165,7 @@ struct MapView: View {
             return
         }
         if let coord = location.currentLocation?.coordinate {
-            centerOn(coord)
+            centerOnUser(coord)
             app.showToast("已定位到你的当前位置")
         } else {
             location.requestCurrentLocation()
