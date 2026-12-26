@@ -6,6 +6,10 @@
 	objectVersion = 56;
 	objects = {
 
+		01D8526C816BDBE0299223C6 /* EXIFReader.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 9EE3483525AB456FA394F259 /* EXIFReader.swift */;
+		};
 		021FAF32D04D72B75184ACEF /* WalkDetailSheet.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -29,6 +33,8 @@
 		1129B6A53940C88B539F2B2B /* Summer */ = {
 			isa = PBXGroup;
 			children = (
+			9EE3483525AB456FA394F259 /* EXIFReader.swift */,
+			C385D08F87334D306B2D336D /* FootprintModels.swift */,
 			2E1AB9F83F5703B70F59D3E0 /* Models.swift */,
 			71FDD9F97525F1DEAFBA7B40 /* QuestModels.swift */,
 			40AF32D9B5B19B83EF19E09C /* SeedData.swift */,
@@ -40,6 +46,7 @@
 			CDC0E6A4C93872052D91D809 /* Components.swift */,
 			D5C32F990842EC34F115F995 /* ContentView.swift */,
 			607BBD90A24BDB15CF1A7B5A /* DiscoverView.swift */,
+			86747231DD860ECEBDA00A11 /* FootprintsView.swift */,
 			28407217406C1C2228B09BD0 /* MapView.swift */,
 			6E1DF729C30F730F51449924 /* MessagesView.swift */,
 			7865340A203755FC7809C0B0 /* PostView.swift */,
@@ -341,6 +348,10 @@
 			path = "ViewModels/QuestEngine.swift";
 			sourceTree = "<group>";
 		};
+		7676779814FE82288D50ECA2 /* FootprintModels.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C385D08F87334D306B2D336D /* FootprintModels.swift */;
+		};
 		7865340A203755FC7809C0B0 /* PostView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -359,7 +370,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			D887618205E56850487E4DBA /* Models.swift in Sources */, 8ACDC67C2B93F338D60165DD /* QuestModels.swift in Sources */, 1B9C25F61C7C929FCC239967 /* SeedData.swift in Sources */, E346EBAAE8024486A8795604 /* LocalRepository.swift in Sources */, BEA6612143A551437E39DB9A /* Repository.swift in Sources */, 38376ED0D5DF71BC7BD575C6 /* SummerApp.swift in Sources */, 277E80F062FCB138CB4429DC /* AppState.swift in Sources */, 499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift in Sources */, 0F372F5B840ED2C929F1C750 /* Components.swift in Sources */, E73B96205D55E42103B8AE66 /* ContentView.swift in Sources */, 8ECEFDCD82AD0E573DB7F161 /* DiscoverView.swift in Sources */, A3F653300CECC4FEEE97174E /* MapView.swift in Sources */, 41CEDECD48F374FE8A123E79 /* MessagesView.swift in Sources */, 320C0F2FC8BCE35B484D8934 /* PostView.swift in Sources */, 549D55CDDCC54CF8B81B31ED /* ProfileView.swift in Sources */, 936A368C8296D785C96BF783 /* QuestCenterView.swift in Sources */, 7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift in Sources */,
+			01D8526C816BDBE0299223C6 /* EXIFReader.swift in Sources */, 7676779814FE82288D50ECA2 /* FootprintModels.swift in Sources */, D887618205E56850487E4DBA /* Models.swift in Sources */, 8ACDC67C2B93F338D60165DD /* QuestModels.swift in Sources */, 1B9C25F61C7C929FCC239967 /* SeedData.swift in Sources */, E346EBAAE8024486A8795604 /* LocalRepository.swift in Sources */, BEA6612143A551437E39DB9A /* Repository.swift in Sources */, 38376ED0D5DF71BC7BD575C6 /* SummerApp.swift in Sources */, 277E80F062FCB138CB4429DC /* AppState.swift in Sources */, 499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift in Sources */, 0F372F5B840ED2C929F1C750 /* Components.swift in Sources */, E73B96205D55E42103B8AE66 /* ContentView.swift in Sources */, 8ECEFDCD82AD0E573DB7F161 /* DiscoverView.swift in Sources */, B16F0788FA578BAFA0DE11AC /* FootprintsView.swift in Sources */, A3F653300CECC4FEEE97174E /* MapView.swift in Sources */, 41CEDECD48F374FE8A123E79 /* MessagesView.swift in Sources */, 320C0F2FC8BCE35B484D8934 /* PostView.swift in Sources */, 549D55CDDCC54CF8B81B31ED /* ProfileView.swift in Sources */, 936A368C8296D785C96BF783 /* QuestCenterView.swift in Sources */, 7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift in Sources */,
 		);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -374,6 +385,13 @@
 			path = "Views/ProfileView.swift";
 			sourceTree = "<group>";
 		};
+		86747231DD860ECEBDA00A11 /* FootprintsView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "FootprintsView.swift";
+			path = "Views/FootprintsView.swift";
+			sourceTree = "<group>";
+		};
 		8ACDC67C2B93F338D60165DD /* QuestModels.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 71FDD9F97525F1DEAFBA7B40 /* QuestModels.swift */;
@@ -386,6 +404,13 @@
 			isa = PBXBuildFile;
 			fileRef = 602F91D17D5BCA768EC4C990 /* QuestCenterView.swift */;
 		};
+		9EE3483525AB456FA394F259 /* EXIFReader.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "EXIFReader.swift";
+			path = "Models/EXIFReader.swift";
+			sourceTree = "<group>";
+		};
 		9F52E05DE9B14FA8D5CB7CFA /* Assets.xcassets */ = {
 			isa = PBXBuildFile;
 			fileRef = 79BE80AB0E241E64C87CE802 /* Assets.xcassets */;
@@ -393,6 +418,10 @@
 		A3F653300CECC4FEEE97174E /* MapView.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 28407217406C1C2228B09BD0 /* MapView.swift */;
+		};
+		B16F0788FA578BAFA0DE11AC /* FootprintsView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 86747231DD860ECEBDA00A11 /* FootprintsView.swift */;
 		};
 		B3C1DFCE8A09E70E783BF768 /* Repository.swift */ = {
 			isa = PBXFileReference;
@@ -404,6 +433,13 @@
 		BEA6612143A551437E39DB9A /* Repository.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = B3C1DFCE8A09E70E783BF768 /* Repository.swift */;
+		};
+		C385D08F87334D306B2D336D /* FootprintModels.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "FootprintModels.swift";
+			path = "Models/FootprintModels.swift";
+			sourceTree = "<group>";
 		};
 		CDC0E6A4C93872052D91D809 /* Components.swift */ = {
 			isa = PBXFileReference;

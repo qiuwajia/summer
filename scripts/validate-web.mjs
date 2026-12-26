@@ -130,6 +130,129 @@ assert.equal(fns.getLevel(80).cur.lv, 2);
 assert.equal(fns.getLevel(600).cur.lv, 5);
 assert.equal(fns.getLevel(600).next, null);
 
+// 6. 「我和狗狗」照片足迹：合成 JPEG/EXIF 解析测试
+assert.match(html, /id="footprint-view"/, 'index.html 应包含 #footprint-view 容器');
+assert.ok(html.indexOf('js/footprints.js') > html.indexOf('js/app.js'), 'footprints.js 应在 app.js 之后加载');
+
+const footprintsContext = {
+  window: {},
+  localStorage: { getItem: () => null, setItem: () => {} },
+};
+vm.runInNewContext(read('pawpal/js/footprints.js'), footprintsContext);
+const exif = footprintsContext.window.SummerEXIF;
+assert.ok(exif && typeof exif.parseJpegExif === 'function', 'footprints.js 应导出 SummerEXIF.parseJpegExif');
+
+function buildExifJpeg({ little = true, latRef = 'N', lat = [31, 11, 6], lonRef = 'E', lon = [121, 27, 43], date = '2026:05:06 17:30:00', withGps = true } = {}) {
+  const tiff = new Uint8Array(192);
+  const view = new DataView(tiff.buffer);
+  const u16 = (p, v) => view.setUint16(p, v, little);
+  const u32 = (p, v) => view.setUint32(p, v, little);
+  tiff[0] = little ? 0x49 : 0x4D;
+  tiff[1] = little ? 0x49 : 0x4D;
+  u16(2, 42);
+  u32(4, 8);
+
+  u16(8, withGps ? 2 : 1);
+  const ifd0Entry = (i, tag, type, count, value) => {
+    const p = 10 + i * 12;
+    u16(p, tag); u16(p + 2, type); u32(p + 4, count); u32(p + 8, value);
+  };
+  ifd0Entry(0, 0x8769, 4, 1, 38);
+  if (withGps) ifd0Entry(1, 0x8825, 4, 1, 56);
+  u32(34, 0);
+
+  u16(38, 1);
+  u16(40, 0x9003); u16(42, 2); u32(44, 20); u32(48, 112);
+  u32(52, 0);
+
+  u16(56, 4);
+  const gpsEntry = (i, tag, type, count, value) => {
+    const p = 58 + i * 12;
+    u16(p, tag); u16(p + 2, type); u32(p + 4, count); u32(p + 8, value);
+  };
+  gpsEntry(0, 1, 2, 2, 0);
+  tiff[66] = latRef.charCodeAt(0);
+  gpsEntry(1, 2, 5, 3, 136);
+  gpsEntry(2, 3, 2, 2, 0);
+  tiff[90] = lonRef.charCodeAt(0);
+  gpsEntry(3, 4, 5, 3, 160);
+  u32(106, 0);
+
+  for (const [base, parts] of [[136, lat], [160, lon]]) {
+    parts.forEach((v, i) => { u32(base + i * 8, v); u32(base + i * 8 + 4, 1); });
+  }
+  for (let i = 0; i < date.length; i += 1) tiff[112 + i] = date.charCodeAt(i);
+  tiff[112 + date.length] = 0;
+
+  const tiffLength = 192;
+  const segLength = 2 + 6 + tiffLength;
+  const jpeg = new Uint8Array(2 + 2 + segLength + 2);
+  jpeg[0] = 0xFF; jpeg[1] = 0xD8;
+  jpeg[2] = 0xFF; jpeg[3] = 0xE1;
+  jpeg[4] = (segLength >> 8) & 0xFF; jpeg[5] = segLength & 0xFF;
+  jpeg.set([0x45, 0x78, 0x69, 0x66, 0, 0], 6);
+  jpeg.set(tiff, 12);
+  jpeg[jpeg.length - 2] = 0xFF; jpeg[jpeg.length - 1] = 0xD9;
+  return jpeg;
+}
+
+const le = exif.parseJpegExif(buildExifJpeg());
+assert.ok(le && Math.abs(le.latitude - 31.185) < 1e-9 && Math.abs(le.longitude - 121.46194444444444) < 1e-9, `小端经纬度解析错误: ${JSON.stringify(le)}`);
+assert.equal(le.timestamp, new Date(2026, 4, 6, 17, 30, 0).getTime(), 'EXIF DateTimeOriginal 时间解析错误');
+
+const be = exif.parseJpegExif(buildExifJpeg({ little: false, latRef: 'S', lat: [33, 52, 0], lonRef: 'W', lon: [151, 12, 30] }));
+assert.ok(be && Math.abs(be.latitude - (-33.86666666666667)) < 1e-9 && Math.abs(be.longitude - (-151.20833333333334)) < 1e-9, `大端南纬西经符号错误: ${JSON.stringify(be)}`);
+
+const noGps = exif.parseJpegExif(buildExifJpeg({ withGps: false }));
+assert.ok(noGps && noGps.latitude === null && noGps.longitude === null, '无 GPS 信息时应返回 null 经纬度而非伪造坐标');
+
+const invalidDate = exif.parseJpegExif(buildExifJpeg({ date: '2026:02:31 10:00:00' }));
+assert.equal(invalidDate.timestamp, null, '非法日期 2026:02:31 必须拒绝');
+
+const zeroCoord = exif.parseJpegExif(buildExifJpeg({ lat: [0, 0, 0], lon: [0, 0, 0] }));
+assert.equal(zeroCoord.latitude, null, '0,0 无效坐标应拒绝');
+assert.equal(exif.parseJpegExif(new Uint8Array([0x89, 0x50, 0x4E, 0x47])), null, '非 JPEG 数据应返回 null');
+assert.equal(exif.parseJpegExif(buildExifJpeg().slice(0, 20)), null, '截断 APP1 段应安全返回 null');
+assert.equal(exif.parseExifDate('2026:13:01 00:00:00'), null, '非法月份必须拒绝');
+
+// 轻量 DOM 冒烟测试：示例载入、手动补点、隐私模糊渲染、本地存储
+const fakeStorage = {};
+const fakeEls = {
+  'footprint-view': { innerHTML: '', classList: { add() {}, remove() {} } },
+  'fp-man-place': { value: '测试宠物草坪' },
+  'fp-man-lat': { value: '31.186' },
+  'fp-man-lon': { value: '121.466' },
+  'fp-man-date': { value: '2026-05-06T17:30' },
+  'fp-man-dog': { value: 'd2' },
+  'fp-man-vis': { value: 'public' },
+};
+const domSandbox = {
+  window: { confirm: () => true, open() {} },
+  document: { getElementById: (id) => fakeEls[id] || null },
+  localStorage: { getItem: (k) => fakeStorage[k] ?? null, setItem: (k, v) => { fakeStorage[k] = v; } },
+  MY_DOGS: [{ id: 'd1', name: '豆包' }, { id: 'd2', name: '麻糬' }],
+  toast() {},
+  alert() {},
+  setTimeout() {},
+  CSS: { escape: (s) => s },
+};
+vm.runInNewContext(read('pawpal/js/footprints.js'), domSandbox);
+const fpUI = domSandbox.window;
+assert.equal(fpUI.footprintSummaryText(), '照片足迹');
+fpUI.loadSampleFootprints();
+assert.equal(fpUI.footprintSummaryText(), '3 处', '示例足迹载入后摘要应显示 3 处');
+assert.ok(fakeEls['footprint-view'].innerHTML.includes('徐汇滨江'), '足迹页渲染示例卡片失败');
+fpUI.toggleFootprintManual();
+assert.ok(fakeEls['footprint-view'].innerHTML.includes('手动添加足迹'), '手动补点弹窗未渲染');
+fpUI.saveManualFootprint();
+assert.equal(fpUI.footprintSummaryText(), '4 处', '手动补点后足迹数量应增加');
+fpUI.setFootprintVisFilter('public');
+const publicHtml = fakeEls['footprint-view'].innerHTML;
+assert.ok(publicHtml.includes('31.19, 121.47') && !publicHtml.includes('31.186'), '公开足迹展示坐标必须模糊到 0.01 精度');
+const persisted = JSON.parse(fakeStorage.summer_footprints_v1);
+assert.equal(persisted.length, 4, '足迹变更应持久化到 localStorage');
+
 console.log('✔ Web 资源引用、manifest、种子数据结构与交叉引用检查通过');
 console.log(`✔ 已校验 ${data.WALKS.length} 个活动、${data.PLACES.length} 个场所、${data.FRIENDS.length} 位狗友、${data.DAILY_QUEST_POOL.length} 个每日任务模板`);
 console.log('✔ 任务状态、日期种子确定性抽取与等级阈值测试通过');
+console.log('✔ 照片足迹入口、EXIF 大小端/GPS 方向/时间解析及异常输入测试通过');
