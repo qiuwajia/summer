@@ -1,9 +1,25 @@
 import SwiftUI
 
+enum ProfileSheet: Identifiable {
+    case footprints, addDog, hostedWalks, joinedWalks, privacy, notifications, settings
+
+    var id: String {
+        switch self {
+        case .footprints: return "footprints"
+        case .addDog: return "addDog"
+        case .hostedWalks: return "hosted"
+        case .joinedWalks: return "joined"
+        case .privacy: return "privacy"
+        case .notifications: return "notifications"
+        case .settings: return "settings"
+        }
+    }
+}
+
 struct ProfileView: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var footprints: FootprintStore
-    @State private var showFootprints = false
+    @State private var activeSheet: ProfileSheet? = nil
     let onOpenQuest: () -> Void
 
     private var level: (current: Level, next: Level?) {
@@ -20,10 +36,10 @@ struct ProfileView: View {
                             .frame(width: 62, height: 62).clipShape(Circle())
                             .overlay(Circle().stroke(.white.opacity(0.7), lineWidth: 3))
                         VStack(alignment: .leading) {
-                            Text("豆包的家长").font(.system(size: 19, weight: .heavy)).foregroundColor(.white)
-                            Text("📍 上海 · 徐汇滨江").font(.system(size: 12)).foregroundColor(.white.opacity(0.9))
+                            Text("狗爸狗妈档案").font(.system(size: 19, weight: .heavy)).foregroundColor(.white)
+                            Text("📍 上海 · \(app.data.selectedArea == "全部区域" ? "徐汇滨江" : app.data.selectedArea)").font(.system(size: 12)).foregroundColor(.white.opacity(0.9))
                             HStack(spacing: 22) {
-                                stat("\(SeedData.myDogs.count)", "我的狗狗")
+                                stat("\(app.myDogs.count)", "我的狗狗")
                                 stat("\(app.data.joinedMine.count)", "参与活动")
                                 stat("\(SeedData.friends.count)", "狗友")
                             }.padding(.top, 8)
@@ -56,28 +72,34 @@ struct ProfileView: View {
                 }
                 .padding(.horizontal, 20).padding(.top, 16)
 
-                SectionTitle(title: "🐕 我的毛孩子", action: "+ 添加", onTap: { app.showToast("添加狗狗") })
+                SectionTitle(title: "🐕 我的毛孩子", action: "+ 添加 / 管理", onTap: { activeSheet = .addDog })
+                    .accessibilityIdentifier("profile-add-dog-section")
                     .padding(.top, 20)
-                HStack(spacing: 12) {
-                    ForEach(SeedData.myDogs) { dog in
-                        HStack(spacing: 10) {
-                            AvatarView(avatar: dog.avatar, size: 46, corner: 13)
-                            VStack(alignment: .leading) {
-                                Text(dog.name).font(.system(size: 13, weight: .bold))
-                                Text("\(dog.breed) · \(dog.age)").font(.system(size: 10.5)).foregroundColor(Theme.muted)
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(app.myDogs) { dog in
+                        Button(action: { activeSheet = .addDog }) {
+                            HStack(spacing: 10) {
+                                AvatarView(avatar: dog.avatar, size: 44, corner: 12)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(dog.name).font(.system(size: 13, weight: .bold)).lineLimit(1)
+                                    Text("\(dog.breed) · \(dog.age)").font(.system(size: 10)).foregroundColor(Theme.muted).lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
                             }
+                            .padding(11).background(.white).clipShape(RoundedRectangle(cornerRadius: 16))
+                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line, lineWidth: 1))
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                        .background(.white).clipShape(RoundedRectangle(cornerRadius: 16))
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.line, lineWidth: 1))
+                        .buttonStyle(.plain)
                     }
-                }.padding(.horizontal, 20).padding(.top, 4)
+                }
+                .padding(.horizontal, 20).padding(.top, 4)
 
                 VStack(spacing: 0) {
                     menu("🎯", "任务与徽章", "\(app.data.quest.badges.count) 枚徽章", onOpenQuest)
-                    menu("📢", "我发起的活动", "\(app.data.walks.filter { $0.host.contains("家长") }.count) 场", { app.showToast("我发起的遛狗局") })
-                    menu("🐾", "我报名的活动", "\(app.data.joinedMine.count) 场", { app.showToast("我报名的活动") })
-                    menu("🗺️", "我和狗狗 · 足迹", footprints.summaryText, { showFootprints = true })
+                    menu("📢", "我发起的活动", "\(app.hostedWalks.count) 场", { activeSheet = .hostedWalks })
+                    menu("🐾", "我报名的活动", "\(app.data.joinedMine.count) 场", { activeSheet = .joinedWalks })
+                    menu("🗺️", "我和狗狗 · 足迹", footprints.summaryText, { activeSheet = .footprints })
+                        .accessibilityIdentifier("profile-menu-footprints")
                     menu("🏅", "成就徽章", "\(app.data.quest.badges.count)/\(QuestDefs.badges.count)", onOpenQuest)
                 }
                 .background(.white).clipShape(RoundedRectangle(cornerRadius: 18))
@@ -85,9 +107,9 @@ struct ProfileView: View {
                 .padding(.horizontal, 20).padding(.top, 20)
 
                 VStack(spacing: 0) {
-                    menu("🔒", "隐私与安全", "", { app.showToast("隐私设置：模糊距离、家庭隐私圈") })
-                    menu("🔔", "消息通知", "", { app.showToast("消息通知设置") })
-                    menu("⚙️", "设置", "", { app.showToast("Summer · 原生版本 v0.2.0") })
+                    menu("🔒", "隐私与安全", app.data.privacy.blurDistance ? "距离已模糊" : "标准距离", { activeSheet = .privacy })
+                    menu("🔔", "消息通知", "权限与提醒", { activeSheet = .notifications })
+                    menu("⚙️", "设置", "v0.3.0", { activeSheet = .settings })
                 }
                 .background(.white).clipShape(RoundedRectangle(cornerRadius: 18))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.line, lineWidth: 1))
@@ -95,8 +117,29 @@ struct ProfileView: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
-        .sheet(isPresented: $showFootprints) {
-            FootprintsView().environmentObject(footprints)
+        .sheet(item: $activeSheet) { item in
+            switch item {
+            case .footprints:
+                FootprintsView().environmentObject(app).environmentObject(footprints)
+            case .addDog:
+                AddDogSheet().environmentObject(app)
+            case .hostedWalks:
+                MyWalksSheet(mode: .hosted).environmentObject(app)
+            case .joinedWalks:
+                MyWalksSheet(mode: .joined).environmentObject(app)
+            case .privacy:
+                PrivacySettingsSheet().environmentObject(app)
+            case .notifications:
+                NotificationSettingsSheet().environmentObject(app)
+            case .settings:
+                GeneralSettingsSheet().environmentObject(app).environmentObject(footprints)
+            }
+        }
+        .onChange(of: app.openFootprintsRequested) { _, requested in
+            if requested {
+                app.openFootprintsRequested = false
+                activeSheet = .footprints
+            }
         }
     }
 

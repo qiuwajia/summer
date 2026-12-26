@@ -31,7 +31,7 @@ struct WalkDetailSheet: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                     infoCell("location.fill", "地点", walk.place)
                     infoCell("clock", "时间", walk.time)
-                    infoCell("ruler", "距离", walk.dist)
+                    infoCell("ruler", "距离", app.displayDistance(walk.dist))
                     infoCell("person.2", "已报名", "\(walk.people + (app.isJoined(walk.id) ? 1 : 0)) / \(walk.max)")
                 }.padding(.top, 16)
 
@@ -78,6 +78,7 @@ struct WalkDetailSheet: View {
             .padding(.horizontal, 20)
         }
         .background(Theme.bg)
+        .onAppear { app.track("viewWalk") }
     }
 
     private func infoCell(_ icon: String, _ label: String, _ value: String) -> some View {

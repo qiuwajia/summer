@@ -4,6 +4,7 @@ import MapKit
 import CoreLocation
 
 struct FootprintsView: View {
+    @EnvironmentObject var app: AppState
     @EnvironmentObject var store: FootprintStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -103,6 +104,7 @@ struct FootprintsView: View {
         }
         .sheet(isPresented: $showManual) {
             ManualFootprintSheet(defaultDogId: importDogId, defaultVisibility: defaultVisibility)
+                .environmentObject(app)
                 .environmentObject(store)
         }
         .alert("给足迹起个名字", isPresented: Binding(
@@ -150,7 +152,11 @@ struct FootprintsView: View {
     private func statCell(_ value: String, _ label: String) -> some View {
         VStack(spacing: 3) {
             Text(value).font(.system(size: 20, weight: .heavy)).foregroundColor(.white)
-            Text(label).font(.system(size: 10.5)).foregroundColor(.white.opacity(0.88))
+            Text(label)
+                .font(.system(size: 10.5))
+                .foregroundColor(.white.opacity(0.88))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .frame(maxWidth: .infinity)
     }
@@ -175,20 +181,29 @@ struct FootprintsView: View {
                         .background(Theme.orangeSoft).foregroundColor(Theme.orangeDeep)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
+                .accessibilityIdentifier("footprints-manual-open")
             }
 
-            HStack {
-                Text("关联狗狗").font(.system(size: 12)).foregroundColor(Theme.ink2)
-                Picker("关联狗狗", selection: $importDogId) {
-                    ForEach(SeedData.myDogs) { Text($0.name).tag($0.id) }
-                }.pickerStyle(.segmented).frame(width: 150)
-
-                Spacer()
-                Picker("可见范围", selection: $defaultVisibility) {
-                    ForEach(FootprintVisibility.allCases) { Text($0.label).tag($0) }
+            VStack(spacing: 8) {
+                HStack {
+                    Text("本次关联狗狗").font(.system(size: 12.5)).foregroundColor(Theme.ink2)
+                    Spacer()
+                    Picker("本次关联狗狗", selection: $importDogId) {
+                        ForEach(app.myDogs) { Text($0.name).tag($0.id) }
+                    }
+                    .labelsHidden().pickerStyle(.menu)
+                    .font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
                 }
-                .font(.system(size: 12))
-                .pickerStyle(.menu)
+                Divider().background(Theme.line)
+                HStack {
+                    Text("默认可见范围").font(.system(size: 12.5)).foregroundColor(Theme.ink2)
+                    Spacer()
+                    Picker("默认可见范围", selection: $defaultVisibility) {
+                        ForEach(FootprintVisibility.allCases) { Text($0.label).tag($0) }
+                    }
+                    .labelsHidden().pickerStyle(.menu)
+                    .font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
+                }
             }
             .padding(12).background(.white).clipShape(RoundedRectangle(cornerRadius: 14))
         }
@@ -238,7 +253,7 @@ struct FootprintsView: View {
             }
             Picker("狗狗筛选", selection: $filterDog) {
                 Text("全部狗狗").tag("all")
-                ForEach(SeedData.myDogs) { Text($0.name).tag($0.id) }
+                ForEach(app.myDogs) { Text($0.name).tag($0.id) }
             }
             .font(.system(size: 11, weight: .semibold))
             .pickerStyle(.menu)
@@ -272,13 +287,14 @@ struct FootprintsView: View {
                 .font(.system(size: 12.5, weight: .bold)).foregroundColor(Theme.orangeDeep)
                 .padding(.horizontal, 16).padding(.vertical, 9)
                 .background(Theme.orangeSoft).clipShape(Capsule())
+                .accessibilityIdentifier("footprints-load-samples")
             }
         }
         .padding(28).frame(maxWidth: .infinity).background(.white).clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
     private func card(_ item: Footprint) -> some View {
-        let dog = SeedData.myDogs.first(where: { $0.id == item.dogId }) ?? SeedData.myDogs[0]
+        let dog = app.myDogs.first(where: { $0.id == item.dogId }) ?? app.myDogs[0]
         let coord = item.displayCoordinate
         return HStack(alignment: .top, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
@@ -325,12 +341,8 @@ struct FootprintsView: View {
             Image(uiImage: uiImage).resizable().scaledToFill()
                 .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
         } else {
-            ZStack {
-                Theme.orangeSoft
-                Image("dog-golden").resizable().scaledToFill().opacity(item.dogId == "d1" ? 0.85 : 0)
-                Text("🐾").font(.system(size: size * 0.42))
-            }
-            .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
+            let dog = app.myDogs.first(where: { $0.id == item.dogId }) ?? app.myDogs[0]
+            AvatarView(avatar: dog.avatar, size: size, corner: corner)
         }
     }
 
@@ -438,6 +450,7 @@ struct FootprintsView: View {
 }
 
 private struct ManualFootprintSheet: View {
+    @EnvironmentObject var app: AppState
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var store: FootprintStore
     @State private var presetIndex = 0
@@ -472,7 +485,7 @@ private struct ManualFootprintSheet: View {
                         latText = String(format: "%.4f", p.latitude)
                         lonText = String(format: "%.4f", p.longitude)
                     }
-                    TextField("地点名称", text: $placeName)
+                    TextField("地点名称", text: $placeName).accessibilityIdentifier("manual-name-field")
                 }
                 Section("位置坐标") {
                     TextField("纬度 (-90~90)", text: $latText).keyboardType(.numbersAndPunctuation)
@@ -481,7 +494,7 @@ private struct ManualFootprintSheet: View {
                 }
                 Section("归属与隐私") {
                     Picker("关联狗狗", selection: $dogId) {
-                        ForEach(SeedData.myDogs) { Text($0.name).tag($0.id) }
+                        ForEach(app.myDogs) { Text($0.name).tag($0.id) }
                     }
                     Picker("可见范围", selection: $visibility) {
                         ForEach(FootprintVisibility.allCases) { Text($0.label).tag($0) }

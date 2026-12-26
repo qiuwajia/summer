@@ -26,6 +26,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "Release";
 		};
+		09019281FF3E8BAD3D7BD40A /* Build configuration list for PBXNativeTarget "SummerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+			FBC7F5709EA768166488A0D1 /* Debug */,
+			DF275EA8F13154092CDE3AEB /* Release */,
+		);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
 		0F372F5B840ED2C929F1C750 /* Components.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = CDC0E6A4C93872052D91D809 /* Components.swift */;
@@ -33,9 +42,11 @@
 		1129B6A53940C88B539F2B2B /* Summer */ = {
 			isa = PBXGroup;
 			children = (
+			1F370034EC428C1971976F2A /* DiscoveryFilter.swift */,
 			9EE3483525AB456FA394F259 /* EXIFReader.swift */,
 			C385D08F87334D306B2D336D /* FootprintModels.swift */,
 			2E1AB9F83F5703B70F59D3E0 /* Models.swift */,
+			3AC9700605EF814AE9D0FF5E /* NotificationService.swift */,
 			71FDD9F97525F1DEAFBA7B40 /* QuestModels.swift */,
 			40AF32D9B5B19B83EF19E09C /* SeedData.swift */,
 			38C072E2D16DBA04FC65461C /* LocalRepository.swift */,
@@ -46,10 +57,12 @@
 			CDC0E6A4C93872052D91D809 /* Components.swift */,
 			D5C32F990842EC34F115F995 /* ContentView.swift */,
 			607BBD90A24BDB15CF1A7B5A /* DiscoverView.swift */,
+			37F3341D11CCC90E297D83F8 /* DiscoverySheets.swift */,
 			86747231DD860ECEBDA00A11 /* FootprintsView.swift */,
 			28407217406C1C2228B09BD0 /* MapView.swift */,
 			6E1DF729C30F730F51449924 /* MessagesView.swift */,
 			7865340A203755FC7809C0B0 /* PostView.swift */,
+			11F3A43E2ABDA2E451D9E16E /* ProfileSubviews.swift */,
 			854BA7B5BF3DE6BC71505372 /* ProfileView.swift */,
 			602F91D17D5BCA768EC4C990 /* QuestCenterView.swift */,
 			021FAF32D04D72B75184ACEF /* WalkDetailSheet.swift */,
@@ -58,9 +71,31 @@
 			path = "Summer";
 			sourceTree = "<group>";
 		};
+		11F3A43E2ABDA2E451D9E16E /* ProfileSubviews.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "ProfileSubviews.swift";
+			path = "Views/ProfileSubviews.swift";
+			sourceTree = "<group>";
+		};
+		12A4F88C94E4F9182D271009 /* DiscoverySheets.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 37F3341D11CCC90E297D83F8 /* DiscoverySheets.swift */;
+		};
 		1B9C25F61C7C929FCC239967 /* SeedData.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 40AF32D9B5B19B83EF19E09C /* SeedData.swift */;
+		};
+		1F370034EC428C1971976F2A /* DiscoveryFilter.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "DiscoveryFilter.swift";
+			path = "Models/DiscoveryFilter.swift";
+			sourceTree = "<group>";
+		};
+		21AE1A8C2E329100173BD045 /* DiscoveryFilter.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 1F370034EC428C1971976F2A /* DiscoveryFilter.swift */;
 		};
 		277E80F062FCB138CB4429DC /* AppState.swift */ = {
 			isa = PBXBuildFile;
@@ -94,7 +129,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
 				CODE_SIGN_STYLE = "Automatic";
 				CURRENT_PROJECT_VERSION = "1";
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -108,12 +143,13 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				SDKROOT = "iphoneos";
+				INFOPLIST_KEY_CFBundleDisplayName = "Summer";
+				INFOPLIST_FILE = "Summer/Info.plist";
 				DEBUG_INFORMATION_FORMAT = "dwarf";
 				ENABLE_TESTABILITY = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				INFOPLIST_KEY_CFBundleDisplayName = "Summer";
 			};
 			name = "Debug";
 		};
@@ -126,6 +162,13 @@
 			lastKnownFileType = sourcecode.swift;
 			name = "SummerApp.swift";
 			path = "SummerApp.swift";
+			sourceTree = "<group>";
+		};
+		37F3341D11CCC90E297D83F8 /* DiscoverySheets.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "DiscoverySheets.swift";
+			path = "Views/DiscoverySheets.swift";
 			sourceTree = "<group>";
 		};
 		38376ED0D5DF71BC7BD575C6 /* SummerApp.swift */ = {
@@ -146,6 +189,13 @@
 			path = "ViewModels/AppState.swift";
 			sourceTree = "<group>";
 		};
+		3AC9700605EF814AE9D0FF5E /* NotificationService.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "NotificationService.swift";
+			path = "Models/NotificationService.swift";
+			sourceTree = "<group>";
+		};
 		401E5B985621ECD6CC67DF6E /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -161,6 +211,10 @@
 			path = "Models/SeedData.swift";
 			sourceTree = "<group>";
 		};
+		41BBD74F2686291B0AD04323 /* NotificationService.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 3AC9700605EF814AE9D0FF5E /* NotificationService.swift */;
+		};
 		41CEDECD48F374FE8A123E79 /* MessagesView.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 6E1DF729C30F730F51449924 /* MessagesView.swift */;
@@ -172,6 +226,29 @@
 		);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		43A4BB43995D71C3E32F34FE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			7E6E7D1D2E66B34E06BEFA40 /* SummerUITests.swift in Sources */,
+		);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		461F68AA69C2A319ECF82A0D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+		);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		46E2F6E4A02F03F2B8FB9DCE /* SummerUITests */ = {
+			isa = PBXGroup;
+			children = (
+			7EFD2C425DF6A8F7917FD8A3 /* SummerUITests.swift */,
+		);
+			path = "SummerUITests";
+			sourceTree = "<group>";
+		};
 		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
@@ -180,6 +257,10 @@
 			TargetAttributes = {
 				EA764276CAB4A160FA954217 = {
 					CreatedOnToolsVersion = 27.0;
+				};
+				678B4DE61235C519CC844609 = {
+					CreatedOnToolsVersion = 27.0;
+					TestTargetID = EA764276CAB4A160FA954217;
 				};
 			};
 		};
@@ -198,6 +279,7 @@
 			projectRoot = "";
 			targets = (
 			EA764276CAB4A160FA954217 /* Summer */,
+			678B4DE61235C519CC844609 /* SummerUITests */,
 		);
 		};
 		499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift */ = {
@@ -208,6 +290,7 @@
 			isa = PBXGroup;
 			children = (
 			1129B6A53940C88B539F2B2B /* Summer */,
+			46E2F6E4A02F03F2B8FB9DCE /* SummerUITests */,
 			547D009064F7C3F13BEF3460 /* Products */,
 		);
 			sourceTree = "<group>";
@@ -216,6 +299,7 @@
 			isa = PBXGroup;
 			children = (
 			6EAE056A08BF395F7E4982C0 /* Summer.app */,
+			7C9728C9F5FF13F39AF6B13A /* SummerUITests.xctest */,
 		);
 			sourceTree = "<group>";
 		};
@@ -292,6 +376,28 @@
 			};
 			name = "Debug";
 		};
+		678B4DE61235C519CC844609 /* SummerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 09019281FF3E8BAD3D7BD40A /* Build configuration list for PBXNativeTarget "SummerUITests" */;
+			buildPhases = (
+			43A4BB43995D71C3E32F34FE /* Sources */,
+			C5F0E12A2EBB0BB9CD7DB07A /* Frameworks */,
+			461F68AA69C2A319ECF82A0D /* Resources */,
+		);
+			buildRules = (
+		);
+			dependencies = (
+			6B4E3CE9C39CCBA72A607E8E /* PBXTargetDependency */,
+		);
+			name = "SummerUITests";
+			productName = "SummerUITests";
+			productReference = 7C9728C9F5FF13F39AF6B13A /* SummerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		6B4E3CE9C39CCBA72A607E8E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EA764276CAB4A160FA954217 /* Summer */;
+		};
 		6E1DF729C30F730F51449924 /* MessagesView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -319,7 +425,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
 				CODE_SIGN_STYLE = "Automatic";
 				CURRENT_PROJECT_VERSION = "1";
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -333,11 +439,12 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				SDKROOT = "iphoneos";
+				INFOPLIST_KEY_CFBundleDisplayName = "Summer";
+				INFOPLIST_FILE = "Summer/Info.plist";
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				SWIFT_COMPILATION_MODE = "wholemodule";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Summer";
 			};
 			name = "Release";
 		};
@@ -370,13 +477,31 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			01D8526C816BDBE0299223C6 /* EXIFReader.swift in Sources */, 7676779814FE82288D50ECA2 /* FootprintModels.swift in Sources */, D887618205E56850487E4DBA /* Models.swift in Sources */, 8ACDC67C2B93F338D60165DD /* QuestModels.swift in Sources */, 1B9C25F61C7C929FCC239967 /* SeedData.swift in Sources */, E346EBAAE8024486A8795604 /* LocalRepository.swift in Sources */, BEA6612143A551437E39DB9A /* Repository.swift in Sources */, 38376ED0D5DF71BC7BD575C6 /* SummerApp.swift in Sources */, 277E80F062FCB138CB4429DC /* AppState.swift in Sources */, 499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift in Sources */, 0F372F5B840ED2C929F1C750 /* Components.swift in Sources */, E73B96205D55E42103B8AE66 /* ContentView.swift in Sources */, 8ECEFDCD82AD0E573DB7F161 /* DiscoverView.swift in Sources */, B16F0788FA578BAFA0DE11AC /* FootprintsView.swift in Sources */, A3F653300CECC4FEEE97174E /* MapView.swift in Sources */, 41CEDECD48F374FE8A123E79 /* MessagesView.swift in Sources */, 320C0F2FC8BCE35B484D8934 /* PostView.swift in Sources */, 549D55CDDCC54CF8B81B31ED /* ProfileView.swift in Sources */, 936A368C8296D785C96BF783 /* QuestCenterView.swift in Sources */, 7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift in Sources */,
+			21AE1A8C2E329100173BD045 /* DiscoveryFilter.swift in Sources */, 01D8526C816BDBE0299223C6 /* EXIFReader.swift in Sources */, 7676779814FE82288D50ECA2 /* FootprintModels.swift in Sources */, D887618205E56850487E4DBA /* Models.swift in Sources */, 41BBD74F2686291B0AD04323 /* NotificationService.swift in Sources */, 8ACDC67C2B93F338D60165DD /* QuestModels.swift in Sources */, 1B9C25F61C7C929FCC239967 /* SeedData.swift in Sources */, E346EBAAE8024486A8795604 /* LocalRepository.swift in Sources */, BEA6612143A551437E39DB9A /* Repository.swift in Sources */, 38376ED0D5DF71BC7BD575C6 /* SummerApp.swift in Sources */, 277E80F062FCB138CB4429DC /* AppState.swift in Sources */, 499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift in Sources */, 0F372F5B840ED2C929F1C750 /* Components.swift in Sources */, E73B96205D55E42103B8AE66 /* ContentView.swift in Sources */, 8ECEFDCD82AD0E573DB7F161 /* DiscoverView.swift in Sources */, 12A4F88C94E4F9182D271009 /* DiscoverySheets.swift in Sources */, B16F0788FA578BAFA0DE11AC /* FootprintsView.swift in Sources */, A3F653300CECC4FEEE97174E /* MapView.swift in Sources */, 41CEDECD48F374FE8A123E79 /* MessagesView.swift in Sources */, 320C0F2FC8BCE35B484D8934 /* PostView.swift in Sources */, E42A7735E180FAD1D0D760C8 /* ProfileSubviews.swift in Sources */, 549D55CDDCC54CF8B81B31ED /* ProfileView.swift in Sources */, 936A368C8296D785C96BF783 /* QuestCenterView.swift in Sources */, 7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift in Sources */,
 		);
 			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7C9728C9F5FF13F39AF6B13A /* SummerUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.cfbundle";
+			includeInIndex = 0;
+			path = "SummerUITests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
 		};
 		7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 021FAF32D04D72B75184ACEF /* WalkDetailSheet.swift */;
+		};
+		7E6E7D1D2E66B34E06BEFA40 /* SummerUITests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 7EFD2C425DF6A8F7917FD8A3 /* SummerUITests.swift */;
+		};
+		7EFD2C425DF6A8F7917FD8A3 /* SummerUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "SummerUITests.swift";
+			path = "SummerUITests.swift";
+			sourceTree = "<group>";
 		};
 		854BA7B5BF3DE6BC71505372 /* ProfileView.swift */ = {
 			isa = PBXFileReference;
@@ -441,6 +566,13 @@
 			path = "Models/FootprintModels.swift";
 			sourceTree = "<group>";
 		};
+		C5F0E12A2EBB0BB9CD7DB07A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+		);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CDC0E6A4C93872052D91D809 /* Components.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -468,9 +600,42 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "Release";
 		};
+		DF275EA8F13154092CDE3AEB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_Localization = "en";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.summer.walkdogUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				INFOPLIST_KEY_CFBundleDisplayName = "Summer";
+				TEST_TARGET_NAME = "Summer";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release";
+		};
 		E346EBAAE8024486A8795604 /* LocalRepository.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 38C072E2D16DBA04FC65461C /* LocalRepository.swift */;
+		};
+		E42A7735E180FAD1D0D760C8 /* ProfileSubviews.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 11F3A43E2ABDA2E451D9E16E /* ProfileSubviews.swift */;
 		};
 		E73B96205D55E42103B8AE66 /* ContentView.swift */ = {
 			isa = PBXBuildFile;
@@ -492,6 +657,36 @@
 			productName = "Summer";
 			productReference = 6EAE056A08BF395F7E4982C0 /* Summer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		FBC7F5709EA768166488A0D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_Localization = "en";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.summer.walkdogUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SDKROOT = "iphoneos";
+				INFOPLIST_KEY_CFBundleDisplayName = "Summer";
+				TEST_TARGET_NAME = "Summer";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = "Debug";
 		};
 	};
 	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;

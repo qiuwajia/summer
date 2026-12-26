@@ -45,6 +45,57 @@ struct Walk: Identifiable, Codable, Equatable {
     let tags: [String]
     let desc: String
     let placeEmoji: String
+    var visibility: String      // "公开" | "仅好友" | "私密"
+
+    init(id: String, title: String, dog: String, dogAvatar: Avatar, host: String, hostAvatar: Avatar,
+         hostInfo: String, status: String, statusText: String, place: String, time: String, dist: String,
+         people: Int, max: Int, joined: [String], tags: [String], desc: String, placeEmoji: String,
+         visibility: String = "公开") {
+        self.id = id
+        self.title = title
+        self.dog = dog
+        self.dogAvatar = dogAvatar
+        self.host = host
+        self.hostAvatar = hostAvatar
+        self.hostInfo = hostInfo
+        self.status = status
+        self.statusText = statusText
+        self.place = place
+        self.time = time
+        self.dist = dist
+        self.people = people
+        self.max = max
+        self.joined = joined
+        self.tags = tags
+        self.desc = desc
+        self.placeEmoji = placeEmoji
+        self.visibility = visibility
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try c.decode(String.self, forKey: .id),
+            title: try c.decode(String.self, forKey: .title),
+            dog: try c.decode(String.self, forKey: .dog),
+            dogAvatar: try c.decode(Avatar.self, forKey: .dogAvatar),
+            host: try c.decode(String.self, forKey: .host),
+            hostAvatar: try c.decode(Avatar.self, forKey: .hostAvatar),
+            hostInfo: try c.decode(String.self, forKey: .hostInfo),
+            status: try c.decode(String.self, forKey: .status),
+            statusText: try c.decode(String.self, forKey: .statusText),
+            place: try c.decode(String.self, forKey: .place),
+            time: try c.decode(String.self, forKey: .time),
+            dist: try c.decode(String.self, forKey: .dist),
+            people: try c.decode(Int.self, forKey: .people),
+            max: try c.decode(Int.self, forKey: .max),
+            joined: try c.decodeIfPresent([String].self, forKey: .joined) ?? [],
+            tags: try c.decodeIfPresent([String].self, forKey: .tags) ?? [],
+            desc: try c.decodeIfPresent(String.self, forKey: .desc) ?? "",
+            placeEmoji: try c.decodeIfPresent(String.self, forKey: .placeEmoji) ?? "🐾",
+            visibility: try c.decodeIfPresent(String.self, forKey: .visibility) ?? "公开"
+        )
+    }
 }
 
 struct Place: Identifiable, Codable, Equatable {

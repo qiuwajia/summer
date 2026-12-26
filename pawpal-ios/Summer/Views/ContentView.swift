@@ -1,18 +1,29 @@
 import SwiftUI
 
+struct PostRequest: Identifiable {
+    let id = UUID()
+    let place: Place?
+}
+
 struct ContentView: View {
     @EnvironmentObject var app: AppState
+    @EnvironmentObject var footprints: FootprintStore
     @State private var tab = 0
     @State private var detailWalk: Walk?
     @State private var detailPlace: Place?
-    @State private var showPost = false
+    @State private var postRequest: PostRequest? = nil
     @State private var showQuest = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
             TabView(selection: $tab) {
-                DiscoverView(onOpenWalk: { detailWalk = $0 }, onOpenPlace: { detailPlace = $0 }, onOpenQuest: { showQuest = true })
-                    .tabItem { Label("发现", systemImage: "house") }.tag(0)
+                DiscoverView(
+                    onOpenWalk: { detailWalk = $0 },
+                    onOpenPlace: { detailPlace = $0 },
+                    onOpenQuest: { showQuest = true },
+                    onSwitchTab: { newTab in switchTab(newTab) }
+                )
+                .tabItem { Label("发现", systemImage: "house") }.tag(0)
                 MapView(onOpenWalk: { detailWalk = $0 }, onOpenPlace: { detailPlace = $0 })
                     .tabItem { Label("地图", systemImage: "map") }.tag(1)
                 Color.clear.tabItem { Label("发起", systemImage: "plus.circle.fill") }.tag(2)
@@ -22,8 +33,10 @@ struct ContentView: View {
             }
             .onChange(of: tab) { _, newTab in
                 if newTab == 2 {
-                    showPost = true
+                    postRequest = PostRequest(place: nil)
                     tab = 0
+                } else if newTab == 1 {
+                    app.track("viewMap")
                 }
             }
 
@@ -49,17 +62,70 @@ struct ContentView: View {
             }
         }
         .sheet(item: $detailWalk) { walk in
-            WalkDetailSheet(walk: walk, onOpenChat: { detailWalk = nil }).environmentObject(app)
+            WalkDetailSheet(walk: walk, onOpenChat: {
+                detailWalk = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { tab = 3 }
+            }).environmentObject(app)
         }
         .sheet(item: $detailPlace) { place in
-            PlaceDetailSheet(place: place).environmentObject(app)
+            PlaceDetailSheet(place: place, onCreateWalk: { p in
+                detailPlace = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { postRequest = PostRequest(place: p) }
+            }).environmentObject(app)
         }
-        .sheet(isPresented: $showPost) { PostView().environmentObject(app) }
-        .sheet(isPresented: $showQuest) { QuestCenterView().environmentObject(app) }
+        .sheet(item: $postRequest) { req in PostView(initialPlace: req.place).environmentObject(app) }
+        .sheet(isPresented: $showQuest) {
+            QuestCenterView(onGoto: { target in handleQuestGoto(target) }).environmentObject(app)
+        }
         .overlay {
             if let level = app.showLevelUp {
                 levelUpOverlay(level).onTapGesture { app.showLevelUp = nil }
             }
+        }
+        .onOpenURL { url in handleDeepLink(url) }
+    }
+
+    private func switchTab(_ target: Int) {
+        if target == 1 {
+            // 从 TabView 切换到地图时由 onChange 统一埋点；若已在地图页手动触发一次
+            if tab == 1 { app.track("viewMap") }
+            tab = 1
+        } else {
+            tab = target
+        }
+    }
+
+    private func handleQuestGoto(_ target: String) {
+        showQuest = false
+        switch target {
+        case "post":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { postRequest = PostRequest(place: nil) }
+        case "map":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { switchTab(1) }
+        case "messages":
+            tab = 3
+        default:
+            tab = 0
+            app.showToast("点击附近任意遛狗局或场所即可完成任务 🐾")
+        }
+    }
+
+    private func handleDeepLink(_ url: URL) {
+        guard url.scheme == "summer", let host = url.host else { return }
+        switch host {
+        case "discover": switchTab(0)
+        case "map": switchTab(1)
+        case "post": postRequest = PostRequest(place: nil)
+        case "messages": switchTab(3)
+        case "profile": switchTab(4)
+        case "footprints":
+            switchTab(4)
+            let wantSample = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.contains(where: { $0.name == "sample" && $0.value == "1" }) ?? false
+            if wantSample && footprints.items.isEmpty { footprints.loadSamples() }
+            app.openFootprintsRequested = true
+        default:
+            switchTab(0)
         }
     }
 
@@ -106,6 +172,7 @@ struct PlaceDetailSheet: View {
     @EnvironmentObject var app: AppState
     @Environment(\.dismiss) var dismiss
     let place: Place
+    let onCreateWalk: (Place) -> Void
 
     var body: some View {
         ScrollView {
@@ -131,7 +198,7 @@ struct PlaceDetailSheet: View {
                             .padding(.horizontal, 9).padding(.vertical, 4).background(Theme.greenSoft).clipShape(RoundedRectangle(cornerRadius: 8))
                     }
                 }.padding(.top, 14).padding(.bottom, 24)
-                Button(action: { dismiss() }) {
+                Button(action: { onCreateWalk(place) }) {
                     HStack {
                         Image(systemName: "plus")
                         Text("在这里发起遛狗局").font(.system(size: 14, weight: .bold))
@@ -139,6 +206,8 @@ struct PlaceDetailSheet: View {
                         .background(Theme.orange).clipShape(RoundedRectangle(cornerRadius: 15))
                 }.padding(.bottom, 20)
             }.padding(.horizontal, 20)
-        }.background(Theme.bg)
+        }
+        .background(Theme.bg)
+        .onAppear { app.track("viewPlace") }
     }
 }
