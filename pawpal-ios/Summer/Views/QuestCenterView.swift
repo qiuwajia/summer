@@ -3,6 +3,7 @@ import SwiftUI
 struct QuestCenterView: View {
     @EnvironmentObject var app: AppState
     @Environment(\.dismiss) var dismiss
+    var onGoto: (String) -> Void = { _ in }
 
     private var level: (current: Level, next: Level?) {
         QuestEngine.currentLevel(xp: app.data.quest.xp)
@@ -76,7 +77,7 @@ struct QuestCenterView: View {
                 ForEach(defs) { def in
                     let progress = app.questProgress(def)
                     Button(action: {
-                        if !progress.done { app.showToast("前往完成：\(def.title)") }
+                        if !progress.done { onGoto(def.goto) }
                     }) {
                         HStack(spacing: 12) {
                             ZStack {

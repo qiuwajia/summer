@@ -5,6 +5,11 @@ struct DiscoverView: View {
     let onOpenWalk: (Walk) -> Void
     let onOpenPlace: (Place) -> Void
     let onOpenQuest: () -> Void
+    let onSwitchTab: (Int) -> Void
+    @State private var showSearch = false
+    @State private var showFilter = false
+    @State private var showArea = false
+    @State private var showNotices = false
 
     var body: some View {
         ScrollView {
@@ -14,16 +19,20 @@ struct DiscoverView: View {
                 locationStrip
                 heroBanner
                 questBanner
-                SectionTitle(title: "🐾 附近的遛狗局", action: "查看地图", onTap: {})
+                SectionTitle(title: "🐾 附近的遛狗局", action: "查看地图", onTap: { onSwitchTab(1) })
                 walkList
-                SectionTitle(title: "🌿 推荐遛狗点", action: "全部", onTap: {})
+                SectionTitle(title: "🌿 推荐遛狗点", action: "全部", onTap: { onSwitchTab(1) })
                 placesRow
-                SectionTitle(title: "👋 附近狗友", action: "更多", onTap: {})
+                SectionTitle(title: "👋 附近狗友", action: "更多", onTap: { showSearch = true })
                 friendsRow
                 Color.clear.frame(height: 20)
             }
         }
         .background(Theme.bg.ignoresSafeArea())
+        .sheet(isPresented: $showSearch) { SearchSheet().environmentObject(app) }
+        .sheet(isPresented: $showFilter) { FilterSheet().environmentObject(app) }
+        .sheet(isPresented: $showArea) { AreaPickerSheet().environmentObject(app) }
+        .sheet(isPresented: $showNotices) { NotificationsCenterSheet().environmentObject(app) }
     }
 
     private var header: some View {
@@ -50,10 +59,17 @@ struct DiscoverView: View {
                 .frame(width: 38, height: 38).background(.white)
                 .clipShape(Circle()).overlay(Circle().stroke(Theme.line, lineWidth: 1))
             }
-            Button(action: { app.showToast("暂无新通知") }) {
-                Image(systemName: "bell").font(.system(size: 18)).foregroundColor(Theme.ink)
-                    .frame(width: 38, height: 38).background(.white)
-                    .clipShape(Circle()).overlay(Circle().stroke(Theme.line, lineWidth: 1))
+            Button(action: { showNotices = true }) {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "bell").font(.system(size: 18)).foregroundColor(Theme.ink)
+                    if app.unreadNoticeCount > 0 {
+                        Text("\(min(app.unreadNoticeCount, 99))").font(.system(size: 8, weight: .heavy)).foregroundColor(.white)
+                            .padding(.horizontal, 4).frame(minWidth: 16).frame(height: 16)
+                            .background(Color.red).clipShape(Capsule()).offset(x: 7, y: -5)
+                    }
+                }
+                .frame(width: 38, height: 38).background(.white)
+                .clipShape(Circle()).overlay(Circle().stroke(Theme.line, lineWidth: 1))
             }
             Image("dog-golden").resizable().scaledToFill()
                 .frame(width: 40, height: 40).clipShape(Circle())
@@ -63,7 +79,7 @@ struct DiscoverView: View {
 
     private var searchRow: some View {
         HStack(spacing: 10) {
-            Button(action: { app.showToast("搜索功能：可搜索遛狗点、狗友、活动") }) {
+            Button(action: { showSearch = true }) {
                 HStack(spacing: 9) {
                     Image(systemName: "magnifyingglass").foregroundColor(Theme.muted)
                     Text("搜索遛狗点 / 狗友 / 活动").font(.system(size: 14)).foregroundColor(Theme.muted)
@@ -72,14 +88,16 @@ struct DiscoverView: View {
                 .background(.white).clipShape(RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
             }
-            Button(action: { app.showToast("筛选：距离 / 犬型 / 时间") }) {
+            .accessibilityIdentifier("discover-search-btn")
+            Button(action: { showFilter = true }) {
                 HStack(spacing: 6) {
                     Image(systemName: "slider.horizontal.3")
                     Text("筛选").font(.system(size: 13, weight: .bold))
                 }
-                .frame(height: 42).padding(.horizontal, 14).background(.white)
+                .frame(height: 42).padding(.horizontal, 14).background(app.data.walkFilter.isActive ? Theme.orangeSoft : .white)
+                .foregroundColor(app.data.walkFilter.isActive ? Theme.orangeDeep : Theme.ink)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(app.data.walkFilter.isActive ? Theme.orange : Theme.line, lineWidth: 1))
             }
         }
         .padding(.horizontal, 20).padding(.bottom, 12)
@@ -88,15 +106,18 @@ struct DiscoverView: View {
     private var locationStrip: some View {
         HStack(spacing: 7) {
             Image(systemName: "location.fill").foregroundColor(Theme.orange).font(.system(size: 12))
-            Text("当前位置 · 徐汇滨江").font(.system(size: 12.5, weight: .semibold)).foregroundColor(Theme.ink2)
+            Text(app.data.selectedArea == "全部区域" ? "当前位置 · 徐汇滨江（周边推荐）" : "当前关注 · \(app.data.selectedArea)")
+                .font(.system(size: 12.5, weight: .semibold)).foregroundColor(Theme.ink2)
             Spacer()
-            Text("切换 ›").font(.system(size: 12, weight: .bold)).foregroundColor(Theme.orange)
+            Button(action: { showArea = true }) {
+                Text("切换 ›").font(.system(size: 12, weight: .bold)).foregroundColor(Theme.orange)
+            }
         }
         .padding(.horizontal, 20).padding(.bottom, 12)
     }
 
     private var heroBanner: some View {
-        Button(action: { if let w = app.data.walks.first { onOpenWalk(w) } }) {
+        Button(action: { if let w = app.discoverableWalks.first ?? app.data.walks.first { onOpenWalk(w) } }) {
             ZStack(alignment: .leading) {
                 Image("hero").resizable().scaledToFill().frame(height: 150)
                 Color.black.opacity(0.28)
@@ -105,7 +126,7 @@ struct DiscoverView: View {
                         .padding(.horizontal, 9).padding(.vertical, 3)
                         .background(.white.opacity(0.2)).clipShape(Capsule())
                     Text("找个狗友\n一起撒欢吧").font(.system(size: 20, weight: .heavy)).foregroundColor(.white)
-                    Text("附近 12 场遛狗局正在等你加入").font(.system(size: 11.5)).foregroundColor(.white.opacity(0.92))
+                    Text("\(app.discoverableWalks.count) 场遛狗局等你加入").font(.system(size: 11.5)).foregroundColor(.white.opacity(0.92))
                 }
                 .padding(.leading, 18)
                 VStack { Spacer(); HStack { Spacer()
@@ -166,8 +187,31 @@ struct DiscoverView: View {
 
     private var walkList: some View {
         VStack(spacing: 13) {
-            ForEach(app.data.walks) { walk in
-                WalkCard(walk: walk, onTap: { onOpenWalk(walk) })
+            if app.data.walkFilter.isActive || app.data.selectedArea != "全部区域" {
+                HStack {
+                    Text("已筛选：\(app.discoverableWalks.count) 场活动").font(.system(size: 12, weight: .semibold)).foregroundColor(Theme.orangeDeep)
+                    Spacer()
+                    Button("清除筛选") {
+                        app.data.walkFilter = .standard
+                        app.data.selectedArea = "全部区域"
+                        app.persist()
+                    }.font(.system(size: 12)).foregroundColor(Theme.muted)
+                }
+            }
+            if app.discoverableWalks.isEmpty {
+                VStack(spacing: 8) {
+                    Text("当前区域与筛选条件下暂无遛狗局").font(.system(size: 13, weight: .semibold)).foregroundColor(Theme.ink2)
+                    Button("清除筛选条件") {
+                        app.data.walkFilter = .standard
+                        app.data.selectedArea = "全部区域"
+                        app.persist()
+                    }.font(.system(size: 12, weight: .bold)).foregroundColor(Theme.orange)
+                }
+                .frame(maxWidth: .infinity).padding(24).background(.white).clipShape(RoundedRectangle(cornerRadius: 18))
+            } else {
+                ForEach(app.discoverableWalks) { walk in
+                    WalkCard(walk: walk, onTap: { onOpenWalk(walk) })
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -216,7 +260,7 @@ struct DiscoverView: View {
                             GradientAvatar(emoji: friend.emoji, colors: friend.color, size: 60)
                                 .overlay(Circle().stroke(Theme.orange, lineWidth: 2.5))
                             Text(friend.dog).font(.system(size: 11, weight: .bold)).foregroundColor(Theme.ink)
-                            Text(friend.dist).font(.system(size: 10)).foregroundColor(Theme.muted)
+                            Text(app.displayDistance(friend.dist)).font(.system(size: 10)).foregroundColor(Theme.muted)
                         }
                     }
                 }
@@ -249,7 +293,7 @@ struct WalkCard: View {
             HStack(spacing: 12) {
                 Label(walk.place, systemImage: "location.fill")
                 Label(walk.time, systemImage: "clock")
-                Label(walk.dist, systemImage: "location")
+                Label(app.displayDistance(walk.dist), systemImage: "location")
             }
             .font(.system(size: 12)).foregroundColor(Theme.ink2).padding(.top, 13)
             HStack(spacing: 6) {

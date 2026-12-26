@@ -4,10 +4,15 @@ struct PostView: View {
     @EnvironmentObject var app: AppState
     @Environment(\.dismiss) var dismiss
 
-    @State private var dogID = "d1"
+    @State private var dogID = ""
     @State private var type = "normal"
     @State private var title = "傍晚一起去遛狗吧 🐕"
     @State private var placeIndex = 0
+
+    init(initialPlace: Place? = nil) {
+        let idx = initialPlace.flatMap { target in SeedData.places.firstIndex(where: { $0.id == target.id }) } ?? 0
+        _placeIndex = State(initialValue: idx)
+    }
     @State private var time = Date().addingTimeInterval(7200)
     @State private var maxPeople = "8"
     @State private var desc = "天气不错，带毛孩子一起出去玩！记得带水和拾便袋～"
@@ -33,7 +38,7 @@ struct PostView: View {
                 field("① 带哪只狗狗参加") {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
-                            ForEach(SeedData.myDogs) { dog in
+                            ForEach(app.myDogs) { dog in
                                 Button(action: { dogID = dog.id }) {
                                     VStack(spacing: 5) {
                                         AvatarView(avatar: dog.avatar, size: 58, corner: 16)
@@ -124,12 +129,17 @@ struct PostView: View {
                     .background(LinearGradient(colors: [Theme.coral, Theme.orangeDeep], startPoint: .leading, endPoint: .trailing))
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 }.padding(.top, 4)
-                Text("发布后附近狗友就能看到并报名啦 🐾")
+                Text(visibility == "私密" ? "私密活动仅你自己可见，可在「我的 → 我发起的活动」管理" : (visibility == "仅好友" ? "仅好友可见的活动会打上好友圈标签" : "发布后出现在附近遛狗列表，好友圈偏好开启时自动按仅好友处理"))
                     .font(.system(size: 11)).foregroundColor(Theme.muted).frame(maxWidth: .infinity)
             }
             .padding(20)
         }
         .background(Theme.bg.ignoresSafeArea())
+        .onAppear {
+            if !app.myDogs.contains(where: { $0.id == dogID }) {
+                dogID = app.myDogs.first?.id ?? "d1"
+            }
+        }
     }
 
     private func field(_ title: String, @ViewBuilder content: () -> some View) -> some View {
@@ -143,13 +153,13 @@ struct PostView: View {
         guard !title.trimmingCharacters(in: .whitespaces).isEmpty else {
             app.showToast("给活动起个标题吧"); return
         }
-        let dog = SeedData.myDogs.first { $0.id == dogID } ?? SeedData.myDogs[0]
+        let dog = app.myDogs.first { $0.id == dogID } ?? app.myDogs[0]
         let f = DateFormatter(); f.dateFormat = "M月d日 HH:mm"
         let typeLabel = types.first { $0.key == type }?.title ?? "一起遛弯"
         app.publishWalk(
             title: title, dog: dog, place: SeedData.places[placeIndex],
             timeText: f.string(from: time), max: Int(maxPeople) ?? 8,
-            desc: desc, typeLabel: typeLabel
+            desc: desc, typeLabel: typeLabel, visibility: visibility
         )
         dismiss()
     }

@@ -37,6 +37,7 @@ node scripts/validate-web.mjs
 
 # iOS 核心逻辑测试与构建（macOS）
 bash scripts/test-ios-exif.sh
+bash scripts/test-ios-state.sh
 cd pawpal-ios
 xcodebuild -project Summer.xcodeproj -scheme Summer \
   -sdk iphonesimulator \
@@ -50,14 +51,14 @@ xcodebuild -project Summer.xcodeproj -scheme Summer \
 
 - 新增或删除 `.swift` 文件后，运行 `python3 pawpal-ios/generate_project.py` 并提交生成结果。
 - 手工修改 pbxproj 时注意 `XCBuildConfiguration` 必须保留 `name` 字段，文件 `path` 必须相对 `Summer/` 分组保留子目录；这两处曾经导致工程无法加载或编译失败。
-- `project.pbxproj` 能通过 `plutil -lint` 不代表 Xcode 能加载，必须以 `xcodebuild` 实际构建为准。
+- `project.pbxproj` 能通过 `plutil -lint` 不代表 Xcode 能加载（生成脚本已内置 `validate_openstep` 词法/文法自检），最终仍以 `xcodebuild` 实际构建与 UI 测试为准。
 
 ## Pull Request 验收清单
 
 - [ ] PR 描述说明改动原因、方案和影响范围
 - [ ] 已完成本地检查并在描述中写明结果
 - [ ] Web 改动验证桌面浏览器和移动端尺寸
-- [ ] iOS 改动通过模拟器构建；涉及界面时附截图
+- [ ] iOS 改动通过模拟器构建与 `scripts/test-ios-state.sh`；涉及核心流程时运行 `scripts/test-ios-ui.sh` 并附截图
 - [ ] 新增或修改任务/数据结构时补充验证
 - [ ] 更新 `CHANGELOG.md` 的 `Unreleased` 部分（纯文档/仓库维护改动可选）
 - [ ] CI 全部通过后使用 Squash Merge 合并

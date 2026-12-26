@@ -126,6 +126,11 @@ final class FootprintStore: ObservableObject {
         save()
     }
 
+    func clearAll() {
+        items = []
+        save()
+    }
+
     func loadSamples() {
         let now = Date()
         let samples: [(FootprintPreset, String, TimeInterval, String)] = [

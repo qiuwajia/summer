@@ -36,6 +36,9 @@ jobs:
       - name: Run EXIF and footprint store tests
         run: bash scripts/test-ios-exif.sh
 
+      - name: Run app state and business logic tests
+        run: bash scripts/test-ios-state.sh
+
       - name: Build Summer for iOS Simulator
         working-directory: pawpal-ios
         shell: bash

@@ -47,6 +47,28 @@ struct QuestState: Codable {
     var greeted: [String: Bool] = [:]
 }
 
+extension QuestState {
+    /// 放在 extension 中以保留主结构体的 memberwise 默认初始化器；逐字段容错避免旧存档字段缺失导致整包回退。
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            xp: try c.decodeIfPresent(Int.self, forKey: .xp) ?? 0,
+            onboard: try c.decodeIfPresent([String: Int].self, forKey: .onboard) ?? [:],
+            onboardClaimed: try c.decodeIfPresent([String: Bool].self, forKey: .onboardClaimed) ?? [:],
+            dailyDate: try c.decodeIfPresent(String.self, forKey: .dailyDate) ?? "",
+            dailyIds: try c.decodeIfPresent([String].self, forKey: .dailyIds) ?? [],
+            daily: try c.decodeIfPresent([String: Int].self, forKey: .daily) ?? [:],
+            dailyClaimed: try c.decodeIfPresent([String: Bool].self, forKey: .dailyClaimed) ?? [:],
+            badges: try c.decodeIfPresent([String].self, forKey: .badges) ?? [],
+            stats: try c.decodeIfPresent([String: Int].self, forKey: .stats) ?? [:],
+            streak: try c.decodeIfPresent(Int.self, forKey: .streak) ?? 0,
+            lastFullDaily: try c.decodeIfPresent(String.self, forKey: .lastFullDaily) ?? "",
+            levelShown: try c.decodeIfPresent(Int.self, forKey: .levelShown) ?? 1,
+            greeted: try c.decodeIfPresent([String: Bool].self, forKey: .greeted) ?? [:]
+        )
+    }
+}
+
 struct QuestDefs {
     static let onboard: [QuestDef] = [
         QuestDef(id: "ob1", icon: "magnifyingglass", title: "逛逛附近", desc: "点开一个遛狗局看看大家在玩什么", point: 10, event: "viewWalk", target: 1, goto: "discover"),
