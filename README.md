@@ -27,6 +27,9 @@ Summer 是一个面向狗主人的遛狗社交产品原型：发现附近遛狗�
 - **消息**：会话列表与聊天演示
 - **我的**：狗狗档案、用户等级与徽章
 - **任务系统**：5 步新手任务链、按日期种子抽取的每日任务、等级、徽章、连续天数与升级弹窗
+- **我和狗狗 · 足迹**：从「我的」进入，本地读取照片 EXIF 拍摄位置与时间，在足迹轨迹图 / MapKit 真地图上连线标记；支持关联豆包/麻糬、手动补点、逆地理编码地名（原生）、高德跳转与示例数据
+  - 隐私默认“仅自己”；“好友可见”与“同城公开·模糊”可选，公开足迹在卡片、地图标注和外部跳转中统一模糊到约 1km 坐标
+  - 原图与原始 EXIF 不上传，仅本地保存压缩缩略图（重绘 JPEG 不携带 EXIF）与位置元数据；微信保存图/截图无位置信息时可手动补点
 
 ## 快速开始
 
@@ -78,7 +81,11 @@ xcodebuild -project Summer.xcodeproj -scheme Summer \
 ```bash
 node --check pawpal/js/data.js
 node --check pawpal/js/app.js
+node --check pawpal/js/footprints.js
 node scripts/validate-web.mjs
+
+# macOS：额外验证原生 ImageIO EXIF 读取、坐标模糊与本地存储
+bash scripts/test-ios-exif.sh
 ```
 
 涉及 iOS 的改动还必须在本地 Mac 跑通上面的 `xcodebuild`；仓库另提供手动触发的 `iOS Build (manual)` 工作流（`workflow_dispatch`）作为远端补充验证。当前账号的托管 macOS job 在调度层未分配 runner 就被取消，因此不将其伪装成已通过检查或设为自动阻断项。

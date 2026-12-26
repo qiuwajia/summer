@@ -33,6 +33,9 @@ jobs:
           plutil -lint Summer.xcodeproj/project.pbxproj
           git diff --exit-code -- Summer.xcodeproj/project.pbxproj
 
+      - name: Run EXIF and footprint store tests
+        run: bash scripts/test-ios-exif.sh
+
       - name: Build Summer for iOS Simulator
         working-directory: pawpal-ios
         shell: bash

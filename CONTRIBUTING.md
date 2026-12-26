@@ -32,9 +32,11 @@
 # Web 语法与数据完整性
 node --check pawpal/js/data.js
 node --check pawpal/js/app.js
+node --check pawpal/js/footprints.js
 node scripts/validate-web.mjs
 
-# iOS 构建（macOS）
+# iOS 核心逻辑测试与构建（macOS）
+bash scripts/test-ios-exif.sh
 cd pawpal-ios
 xcodebuild -project Summer.xcodeproj -scheme Summer \
   -sdk iphonesimulator \

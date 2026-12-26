@@ -32,6 +32,7 @@ jobs:
         run: |
           node --check pawpal/js/data.js
           node --check pawpal/js/app.js
+          node --check pawpal/js/footprints.js
 
       - name: Validate web data, assets and quest logic
         run: node scripts/validate-web.mjs

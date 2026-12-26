@@ -42,7 +42,11 @@ for path in all_files:
     name = os.path.basename(path)
     ftype = "sourcecode.swift" if path.endswith(".swift") else "folder.assetcatalog"
     # Swift 文件相对 Summer/ 分组保留子目录；资源相对 Resources/ 分组
-    ref_path = os.path.relpath(path, SRC) if path.endswith(".swift") else name
+    is_swift = path.endswith(".swift")
+    ref_path = os.path.relpath(os.path.join(ROOT, path), SRC) if is_swift else name
+    group_dir = SRC if is_swift else os.path.join(SRC, "Resources")
+    resolved = os.path.normpath(os.path.join(group_dir, ref_path))
+    assert os.path.exists(resolved), f"生成的工程文件路径无效: {resolved}"
     add(oid, "PBXFileReference", {
         "_name": name,
         "lastKnownFileType": ftype,

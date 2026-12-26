@@ -647,7 +647,7 @@ function renderProfile(){
       <div class="menu-item" onclick="openQuestCenter()"><div class="mi">🎯</div><div class="mt">任务与徽章</div><div class="mv">${state.quest.badges.length} 枚徽章</div><div class="marrow">›</div></div>
       <div class="menu-item" onclick="toast('我发起的遛狗局')"><div class="mi">📢</div><div class="mt">我发起的活动</div><div class="mv">${state.walks.filter(w=>w.host.includes('家长')).length} 场</div><div class="marrow">›</div></div>
       <div class="menu-item" onclick="toast('我报名的活动')"><div class="mi">🐾</div><div class="mt">我报名的活动</div><div class="mv">${myCount} 场</div><div class="marrow">›</div></div>
-      <div class="menu-item" onclick="toast('遛狗足迹')"><div class="mi">🗺️</div><div class="mt">遛狗足迹</div><div class="mv">12.6 km</div><div class="marrow">›</div></div>
+      <div class="menu-item" onclick="openFootprints()"><div class="mi">🗺️</div><div class="mt">我和狗狗 · 足迹</div><div class="mv">${footprintSummaryText()}</div><div class="marrow">›</div></div>
       <div class="menu-item" onclick="openQuestCenter()"><div class="mi">🏅</div><div class="mt">成就徽章</div><div class="mv">${state.quest.badges.length}/${BADGES.length}</div><div class="marrow">›</div></div>
     </div>
     <div class="menu-group">

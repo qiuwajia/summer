@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ProfileView: View {
     @EnvironmentObject var app: AppState
+    @EnvironmentObject var footprints: FootprintStore
+    @State private var showFootprints = false
     let onOpenQuest: () -> Void
 
     private var level: (current: Level, next: Level?) {
@@ -75,7 +77,7 @@ struct ProfileView: View {
                     menu("🎯", "任务与徽章", "\(app.data.quest.badges.count) 枚徽章", onOpenQuest)
                     menu("📢", "我发起的活动", "\(app.data.walks.filter { $0.host.contains("家长") }.count) 场", { app.showToast("我发起的遛狗局") })
                     menu("🐾", "我报名的活动", "\(app.data.joinedMine.count) 场", { app.showToast("我报名的活动") })
-                    menu("🗺️", "遛狗足迹", "12.6 km", { app.showToast("遛狗足迹") })
+                    menu("🗺️", "我和狗狗 · 足迹", footprints.summaryText, { showFootprints = true })
                     menu("🏅", "成就徽章", "\(app.data.quest.badges.count)/\(QuestDefs.badges.count)", onOpenQuest)
                 }
                 .background(.white).clipShape(RoundedRectangle(cornerRadius: 18))
@@ -85,7 +87,7 @@ struct ProfileView: View {
                 VStack(spacing: 0) {
                     menu("🔒", "隐私与安全", "", { app.showToast("隐私设置：模糊距离、家庭隐私圈") })
                     menu("🔔", "消息通知", "", { app.showToast("消息通知设置") })
-                    menu("⚙️", "设置", "", { app.showToast("Summer · 原生版本 v1.0") })
+                    menu("⚙️", "设置", "", { app.showToast("Summer · 原生版本 v0.2.0") })
                 }
                 .background(.white).clipShape(RoundedRectangle(cornerRadius: 18))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.line, lineWidth: 1))
@@ -93,6 +95,9 @@ struct ProfileView: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
+        .sheet(isPresented: $showFootprints) {
+            FootprintsView().environmentObject(footprints)
+        }
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
