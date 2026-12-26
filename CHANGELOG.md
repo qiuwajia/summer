@@ -4,12 +4,14 @@
 
 ## [Unreleased]
 
-## [0.4.1] - 2026-12-26
+## [0.5.1] - 2026-12-26
+
+> 版本号约定：自本版本起，版本号各段避开数字 `4`（如遇 `4` 顺延加一），故原拟 `0.4.1` 直接顺延为 `0.5.1`。
 
 ### Fixed
 
-- 修复 iOS 原生「地图」页没有真实定位的问题（Issue #11）：此前地图写死上海徐汇滨江坐标，右下角定位按钮仅重置镜头；现接入 `CoreLocation`（新增 `LocationManager`），请求使用期间定位权限，地图上显示用户位置蓝点（`UserAnnotation`），首次拿到定位自动居中，定位按钮一键回到当前位置；权限被拒或定位异常时给出非阻塞提示与「去设置」跳转，保留默认区域兜底。
-- `Info.plist` 补充 `NSLocationWhenInUseUsageDescription`，版本号升至 `0.4.1`。
+- 修复 iOS 原生「地图」页没有真实定位的问题（Issue #11）：此前地图写死上海徐汇滨江坐标，右下角定位按钮仅重置镜头；现接入 `CoreLocation`（新增 `LocationManager`）请求使用期间定位权限，地图上显示用户位置蓝点（`UserAnnotation`），并采用 MapKit 原生 `MapCameraPosition.userLocation` 相机模式实现蓝点自动居中与平滑跟随，点击右下角定位按钮可随时回到蓝点居中追踪状态；权限被拒或定位异常时给出非阻塞提示与「去设置」跳转，保留默认区域兜底。
+- `Info.plist` 补充 `NSLocationWhenInUseUsageDescription`，版本号升至 `0.5.1`。
 
 ## [0.4.0] - 2026-12-26
 
@@ -84,8 +86,8 @@
 - 修复 Web 版狗头像撑破卡片、聊天页底部 TabBar 透出、任务连续完成判定顺序问题。
 - 修复 iOS 工程生成脚本的构建配置 `name` 缺失与源文件路径扁平化问题；模拟器及未签名真机均构建成功。
 
-[Unreleased]: https://github.com/qiuwajia/summer/compare/v0.4.1...HEAD
-[0.4.1]: https://github.com/qiuwajia/summer/compare/v0.4.0...v0.4.1
+[Unreleased]: https://github.com/qiuwajia/summer/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/qiuwajia/summer/compare/v0.4.0...v0.5.1
 [0.4.0]: https://github.com/qiuwajia/summer/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/qiuwajia/summer/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/qiuwajia/summer/compare/v0.1.0...v0.2.0
