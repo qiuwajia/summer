@@ -22,10 +22,11 @@ swift_files.sort()
 asset_catalog = "Summer/Resources/Assets.xcassets"
 resource_paths = [asset_catalog]
 
-ui_test_files = []
-ui_test_source = "SummerUITests/SummerUITests.swift"
-if os.path.exists(os.path.join(ROOT, ui_test_source)):
-    ui_test_files.append(ui_test_source)
+ui_test_dir = os.path.join(ROOT, "SummerUITests")
+ui_test_files = sorted(
+    os.path.join("SummerUITests", f) for f in os.listdir(ui_test_dir)
+    if f.endswith(".swift") and os.path.isfile(os.path.join(ui_test_dir, f))
+) if os.path.isdir(ui_test_dir) else []
 
 all_files = swift_files + ui_test_files + resource_paths
 

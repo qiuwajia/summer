@@ -35,9 +35,13 @@ node --check pawpal/js/app.js
 node --check pawpal/js/footprints.js
 node scripts/validate-web.mjs
 
+# 聊天后端集成测试（Node.js >= 22.5）
+(cd server && npm ci && npm test)
+
 # iOS 核心逻辑测试与构建（macOS）
 bash scripts/test-ios-exif.sh
 bash scripts/test-ios-state.sh
+bash scripts/test-ios-cloud.sh
 cd pawpal-ios
 xcodebuild -project Summer.xcodeproj -scheme Summer \
   -sdk iphonesimulator \
@@ -58,7 +62,8 @@ xcodebuild -project Summer.xcodeproj -scheme Summer \
 - [ ] PR 描述说明改动原因、方案和影响范围
 - [ ] 已完成本地检查并在描述中写明结果
 - [ ] Web 改动验证桌面浏览器和移动端尺寸
-- [ ] iOS 改动通过模拟器构建与 `scripts/test-ios-state.sh`；涉及核心流程时运行 `scripts/test-ios-ui.sh` 并附截图
+- [ ] iOS 改动通过模拟器构建与 `scripts/test-ios-state.sh`；涉及核心流程时运行 `scripts/test-ios-ui.sh` 并附截图；涉及聊天/好友后端时运行 `(cd server && npm test)` 与 `scripts/test-ios-cloud-ui.sh`
+- [ ] 不提交 `server/data/*.sqlite*`、`.env` 或任何真实用户凭证
 - [ ] 新增或修改任务/数据结构时补充验证
 - [ ] 更新 `CHANGELOG.md` 的 `Unreleased` 部分（纯文档/仓库维护改动可选）
 - [ ] CI 全部通过后使用 Squash Merge 合并

@@ -8,11 +8,13 @@ struct PostRequest: Identifiable {
 struct ContentView: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var footprints: FootprintStore
+    @EnvironmentObject var cloud: CloudChatStore
     @State private var tab = 0
     @State private var detailWalk: Walk?
     @State private var detailPlace: Place?
     @State private var postRequest: PostRequest? = nil
     @State private var showQuest = false
+    @State private var didRunCloudBootstrap = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -27,7 +29,7 @@ struct ContentView: View {
                 MapView(onOpenWalk: { detailWalk = $0 }, onOpenPlace: { detailPlace = $0 })
                     .tabItem { Label("地图", systemImage: "map") }.tag(1)
                 Color.clear.tabItem { Label("发起", systemImage: "plus.circle.fill") }.tag(2)
-                MessagesView().tabItem { Label("消息", systemImage: "bubble.left") }.tag(3)
+                MessagesView().tabItem { Label("消息", systemImage: "bubble.left") }.badge(cloud.totalUnreadCount + cloud.incomingRequestCount).tag(3)
                 ProfileView(onOpenQuest: { showQuest = true })
                     .tabItem { Label("我的", systemImage: "person") }.tag(4)
             }
@@ -83,6 +85,15 @@ struct ContentView: View {
             }
         }
         .onOpenURL { url in handleDeepLink(url) }
+        .task {
+            guard !didRunCloudBootstrap else { return }
+            didRunCloudBootstrap = true
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-cloudAutoLoginEmail") {
+                tab = 3
+            }
+            await cloud.runUITestBootstrapIfNeeded()
+        }
     }
 
     private func switchTab(_ target: Int) {

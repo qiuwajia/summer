@@ -39,6 +39,15 @@ jobs:
       - name: Run app state and business logic tests
         run: bash scripts/test-ios-state.sh
 
+      - name: Run cloud chat model and URL resolver tests
+        run: bash scripts/test-ios-cloud.sh
+
+      - name: Run chat server integration tests
+        run: |
+          cd server
+          npm ci
+          npm test
+
       - name: Build Summer for iOS Simulator
         working-directory: pawpal-ios
         shell: bash

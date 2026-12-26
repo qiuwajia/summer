@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Summer · 实时聊天测试台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #F7F3EC; color: #242220; }
+  header { background: linear-gradient(135deg, #FF7A59, #FF5A36); color: #fff; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .meta { font-size: 12px; opacity: .95; display: flex; gap: 10px; align-items: center; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.22); font-size: 11px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; background: #ccc; }
+  .dot.on { background: #5BF59A; }
+  main { display: grid; grid-template-columns: 300px 1fr; height: calc(100vh - 50px); }
+  .sidebar { border-right: 1px solid #E8E1D5; background: #fff; display: flex; flex-direction: column; min-height: 0; }
+  .tabs { display: flex; border-bottom: 1px solid #eee; }
+  .tabs button { flex: 1; padding: 10px 4px; border: 0; background: #fff; font-weight: 600; font-size: 13px; cursor: pointer; color: #666; }
+  .tabs button.active { color: #FF5A36; border-bottom: 2px solid #FF5A36; }
+  .panel { padding: 10px; overflow-y: auto; flex: 1; }
+  .item { padding: 10px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .item:hover, .item.selected { background: #FFF1EB; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: #FFE4D6; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .grow { flex: 1; min-width: 0; }
+  .title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .unread { background: #FF5A36; color: #fff; font-size: 11px; border-radius: 99px; padding: 1px 7px; }
+  button.primary { background: #FF5A36; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  button.ghost { background: #F4F1EA; color: #333; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; margin-bottom: 8px; box-sizing: border-box; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .chat { display: flex; flex-direction: column; min-height: 0; background: #FBF8F3; }
+  .chat-head { padding: 12px 16px; background: #fff; border-bottom: 1px solid #E8E1D5; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 72%; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.45; word-break: break-word; }
+  .msg .who { font-size: 11px; opacity: .7; margin-bottom: 3px; }
+  .msg.mine { align-self: flex-end; background: #FF5A36; color: #fff; }
+  .msg.other { align-self: flex-start; background: #fff; border: 1px solid #eee; }
+  .composer { padding: 10px 14px; background: #fff; border-top: 1px solid #E8E1D5; display: flex; gap: 8px; }
+  .composer input { margin: 0; }
+  .auth-wrap { max-width: 380px; margin: 60px auto; background: #fff; padding: 28px; border-radius: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.06); }
+  .muted { color: #888; font-size: 12px; }
+  .err { color: #D63031; font-size: 13px; margin: 6px 0; }
+  .toolbar { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; display: flex; gap: 6px; }
+  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .modal { background: #fff; width: 380px; max-height: 80vh; border-radius: 16px; padding: 18px; overflow-y: auto; }
+  label.chk { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+  label.chk input { width: auto; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 Summer 实时聊天测试台</h1>
+  <div class="meta" id="topMeta"><span class="muted">未登录</span></div>
+</header>
+
+<div id="authPage" class="auth-wrap">
+  <h2 id="authTitle">登录 Summer</h2>
+  <div class="muted" style="margin-bottom:14px">两台手机/浏览器连同一后端即可实时聊天</div>
+  <input id="nicknameInput" placeholder="昵称（仅注册需要）" style="display:none" />
+  <input id="emailInput" type="email" placeholder="邮箱，例如 warren@example.com" autocomplete="username" />
+  <input id="passwordInput" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password" />
+  <div class="err" id="authErr"></div>
+  <div class="row">
+    <button class="primary grow" onclick="submitAuth(false)">登录</button>
+    <button class="ghost grow" onclick="toggleRegister()" id="toggleRegBtn">切换到注册</button>
+  </div>
+</div>
+
+<main id="appPage" style="display:none">
+  <div class="sidebar">
+    <div class="tabs">
+      <button id="tabConv" class="active" onclick="switchSideTab('conv')">会话</button>
+      <button id="tabFriend" onclick="switchSideTab('friend')">好友</button>
+      <button id="tabReq" onclick="switchSideTab('req')">申请</button>
+    </div>
+    <div class="toolbar">
+      <button class="ghost grow" onclick="openAddFriend()">+ 加好友</button>
+      <button class="ghost grow" onclick="openGroupModal()">+ 建群</button>
+      <button class="ghost" onclick="refreshAll()">刷新</button>
+    </div>
+    <div class="panel" id="sideList"></div>
+  </div>
+  <div class="chat">
+    <div class="chat-head">
+      <span id="chatTitle">请选择左侧会话</span>
+      <span class="muted" id="chatSub"></span>
+    </div>
+    <div class="messages" id="msgList"></div>
+    <form class="composer" onsubmit="sendCurrent(event)">
+      <input id="msgInput" placeholder="输入消息，回车发送..." autocomplete="off" />
+      <button class="primary" type="submit">发送</button>
+    </form>
+  </div>
+</main>
+
+<div id="modalRoot"></div>
+
+<script>
+const API = location.origin + '/api/v1';
+let token = localStorage.getItem('summer_web_token') || '';
+let me = null;
+let ws = null, wsTimer = null;
+let sideTab = 'conv';
+let conversations = [], friends = [], reqs = { incoming: [], outgoing: [] };
+let activeConvId = null, activeMsgs = [];
+let mode = 'login';
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtTime(ms) { const d = new Date(ms); return d.toTimeString().slice(0,5); }
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, { ...opts, headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function toggleRegister() {
+  mode = mode === 'login' ? 'register' : 'login';
+  document.getElementById('nicknameInput').style.display = mode === 'register' ? '' : 'none';
+  document.getElementById('authTitle').textContent = mode === 'register' ? '注册 Summer 账号' : '登录 Summer';
+  document.getElementById('toggleRegBtn').textContent = mode === 'register' ? '切换到登录' : '切换到注册';
+}
+
+async function submitAuth() {
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+  const nickname = document.getElementById('nicknameInput').value.trim();
+  document.getElementById('authErr').textContent = '';
+  try {
+    const body = mode === 'register' ? { email, password, nickname } : { email, password };
+    const data = await api(mode === 'register' ? '/auth/register' : '/auth/login', { method: 'POST', body });
+    token = data.token; me = data.user;
+    localStorage.setItem('summer_web_token', token);
+    await enterApp();
+  } catch (e) {
+    document.getElementById('authErr').textContent = e.message;
+  }
+}
+
+async function logout() {
+  try { await api('/auth/logout', { method: 'POST' }); } catch {}
+  token = ''; me = null; localStorage.removeItem('summer_web_token');
+  if (ws) ws.close();
+  document.getElementById('appPage').style.display = 'none';
+  document.getElementById('authPage').style.display = '';
+}
+
+async function enterApp() {
+  document.getElementById('authPage').style.display = 'none';
+  document.getElementById('appPage').style.display = '';
+  connectWS();
+  await refreshAll();
+}
+
+function connectWS() {
+  if (!token) return;
+  if (ws) try { ws.close(); } catch {}
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(token)}`);
+  ws.onopen = () => { renderHeader(); };
+  ws.onclose = () => {
+    renderHeader();
+    clearTimeout(wsTimer);
+    wsTimer = setTimeout(connectWS, 2000);
+  };
+  ws.onmessage = (ev) => {
+    let evData; try { evData = JSON.parse(ev.data); } catch { return; }
+    handleEvent(evData);
+  };
+}
+
+async function handleEvent(e) {
+  if (e.type === 'new_message' && e.message) {
+    const m = e.message;
+    if (activeConvId === m.conversationId && !activeMsgs.some(x => x.id === m.id)) {
+      activeMsgs.push(m);
+      renderMessages();
+    }
+    await refreshConversations();
+    if (activeConvId === m.conversationId && m.senderId !== me.id) {
+      await api(`/conversations/${activeConvId}/read`, { method: 'POST' });
+      renderSide();
+    }
+  } else if (e.type === 'friend_request' || e.type === 'friend_request_update') {
+    await refreshRequests();
+    renderSide();
+  } else if (e.type === 'friend_accepted' || e.type === 'conversation_added') {
+    await refreshFriends();
+    await refreshConversations();
+  }
+}
+
+async function refreshAll() {
+  if (!me) return;
+  try {
+    await Promise.all([refreshConversations(), refreshFriends(), refreshRequests()]);
+  } catch (e) {
+    if (/请先登录|过期/.test(e.message)) logout();
+  }
+}
+async function refreshConversations() {
+  const d = await api('/conversations'); conversations = d.conversations; renderSide();
+}
+async function refreshFriends() {
+  const d = await api('/friends'); friends = d.friends; renderSide();
+}
+async function refreshRequests() {
+  reqs = await api('/friend-requests'); renderSide();
+}
+
+function switchSideTab(t) { sideTab = t; renderSide(); }
+
+function renderHeader() {
+  const online = ws && ws.readyState === WebSocket.OPEN;
+  document.getElementById('topMeta').innerHTML =
+    `<span class="dot ${online ? 'on' : ''}"></span><span>${online ? '实时已连接' : '连接中...'}</span>` +
+    (me ? `<span class="badge">${esc(me.avatarEmoji)} ${esc(me.nickname)}</span><a href="javascript:logout()" style="color:#fff;font-size:12px">退出</a>` : '');
+}
+
+function renderSide() {
+  document.getElementById('tabConv').className = sideTab === 'conv' ? 'active' : '';
+  document.getElementById('tabFriend').className = sideTab === 'friend' ? 'active' : '';
+  document.getElementById('tabReq').className = sideTab === 'req' ? 'active' : '';
+  const el = document.getElementById('sideList');
+  if (sideTab === 'conv') {
+    el.innerHTML = conversations.length ? conversations.map(c => `
+      <div class="item ${c.id === activeConvId ? 'selected' : ''}" onclick="openConversation('${c.id}')">
+        <div class="avatar">${esc(c.emoji)}</div>
+        <div class="grow">
+          <div class="title">${esc(c.title)} ${c.kind === 'group' ? `<span class="muted">(${c.memberCount}人)</span>` : ''}</div>
+          <div class="sub">${c.lastMessage ? esc(c.lastMessage.senderName + ': ' + c.lastMessage.body) : '还没有消息，来打个招呼吧'}</div>
+        </div>
+        ${c.unreadCount ? `<span class="unread">${c.unreadCount}</span>` : ''}
+      </div>`).join('') : '<div class="muted" style="padding:20px;text-align:center">暂无会话，可去「好友」点一位好友发起私聊</div>';
+  } else if (sideTab === 'friend') {
+    el.innerHTML = friends.length ? friends.map(f => `
+      <div class="item" onclick="startDm('${f.id}')">
+        <div class="avatar">${esc(f.avatarEmoji)}</div>
+        <div class="grow"><div class="title">${esc(f.nickname)}</div><div class="sub">点击发起私聊</div></div>
+      </div>`).join('') : '<div class="muted" style="padding:20px;text-align:center">还没有好友，点上方「+ 加好友」搜索添加</div>';
+  } else {
+    el.innerHTML = `<div class="muted" style="padding:4px">收到的好友申请 (${reqs.incoming.length})</div>` +
+      reqs.incoming.map(r => `<div class="item" style="cursor:default"><div class="avatar">${esc(r.user.avatarEmoji)}</div>
+        <div class="grow"><div class="title">${esc(r.user.nickname)}</div></div>
+        <button class="primary" onclick="answerReq('${r.id}',true)">同意</button>
+        <button class="ghost" onclick="answerReq('${r.id}',false)">拒绝</button></div>`).join('') +
+      `<div class="muted" style="padding:12px 4px 4px">我发出的申请 (${reqs.outgoing.length})</div>` +
+      reqs.outgoing.map(r => `<div class="item" style="cursor:default"><div class="avatar">${esc(r.user.avatarEmoji)}</div><div class="grow"><div class="title">${esc(r.user.nickname)}</div><div class="sub">等待对方同意</div></div></div>`).join('');
+  }
+}
+
+async function openConversation(id) {
+  activeConvId = id;
+  activeMsgs = (await api(`/conversations/${id}/messages`)).messages;
+  await api(`/conversations/${id}/read`, { method: 'POST' });
+  await refreshConversations();
+  const c = conversations.find(x => x.id === id);
+  document.getElementById('chatTitle').textContent = c ? c.title : '会话';
+  document.getElementById('chatSub').textContent = c && c.kind === 'group' ? `${c.memberCount} 位成员` : '单聊';
+  renderMessages(); renderSide();
+}
+
+function renderMessages() {
+  const el = document.getElementById('msgList');
+  el.innerHTML = activeMsgs.map(m => `
+    <div class="msg ${m.senderId === me.id ? 'mine' : 'other'}">
+      ${m.senderId !== me.id ? `<div class="who">${esc(m.senderEmoji)} ${esc(m.senderName)}</div>` : ''}
+      <div>${esc(m.body)}</div>
+      <div class="who" style="text-align:right">${fmtTime(m.createdAt)}</div>
+    </div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendCurrent(ev) {
+  ev.preventDefault();
+  const input = document.getElementById('msgInput');
+  const body = input.value.trim();
+  if (!body || !activeConvId) return;
+  input.value = '';
+  try {
+    const d = await api(`/conversations/${activeConvId}/messages`, { method: 'POST', body: { body } });
+    if (!activeMsgs.some(x => x.id === d.message.id)) {
+      activeMsgs.push(d.message);
+      renderMessages();
+    }
+    await refreshConversations();
+  } catch (e) { alert(e.message); }
+}
+
+async function startDm(friendId) {
+  try {
+    const d = await api('/conversations/dm', { method: 'POST', body: { userId: friendId } });
+    await refreshConversations();
+    switchSideTab('conv');
+    await openConversation(d.conversation.id);
+  } catch (e) { alert(e.message); }
+}
+
+async function answerReq(id, accept) {
+  try {
+    await api(`/friend-requests/${id}/${accept ? 'accept' : 'reject'}`, { method: 'POST' });
+    await Promise.all([refreshRequests(), refreshFriends(), refreshConversations()]);
+  } catch (e) { alert(e.message); }
+}
+
+function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+
+async function openAddFriend() {
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal"><h3>添加真实狗友</h3>
+      <div class="row"><input id="searchQ" placeholder="搜索昵称或邮箱" oninput="doUserSearch()" /><button class="ghost" onclick="doUserSearch()">搜索</button></div>
+      <div id="searchResult"></div>
+      <button class="ghost" style="margin-top:10px" onclick="closeModal()">关闭</button>
+    </div></div>`;
+  await doUserSearch();
+}
+
+async function doUserSearch() {
+  const q = document.getElementById('searchQ').value.trim();
+  const d = await api('/users/search?q=' + encodeURIComponent(q));
+  document.getElementById('searchResult').innerHTML = d.users.map(u => `
+    <div class="item" style="cursor:default"><div class="avatar">${esc(u.avatarEmoji)}</div>
+      <div class="grow"><div class="title">${esc(u.nickname)}</div></div>
+      ${u.relation === 'none' ? `<button class="primary" onclick="sendReq('${u.id}')">加好友</button>` :
+        u.relation === 'friend' ? '<span class="muted">已是好友</span>' :
+        u.relation === 'outgoing' ? '<span class="muted">已申请</span>' :
+        `<button class="primary" onclick="answerReq('${u.requestId}',true).then(openAddFriend)">同意</button>`}
+    </div>`).join('') || '<div class="muted">未找到用户</div>';
+}
+
+async function sendReq(userId) {
+  try { await api('/friend-requests', { method: 'POST', body: { userId } }); await doUserSearch(); await refreshRequests(); } catch (e) { alert(e.message); }
+}
+
+async function openGroupModal() {
+  await refreshFriends();
+  if (!friends.length) return alert('请先添加好友，建群需从好友中选择成员');
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()">
+    <div class="modal"><h3>新建遛狗群</h3>
+      <input id="groupTitle" placeholder="群名称，例如：徐汇滨江周六遛狗群" />
+      <div style="margin:8px 0">选择好友：</div>
+      ${friends.map(f => `<label class="chk"><input type="checkbox" name="gm" value="${f.id}" /> ${esc(f.avatarEmoji)} ${esc(f.nickname)}</label>`).join('')}
+      <div class="row" style="margin-top:12px"><button class="primary grow" onclick="createGroup()">创建群聊</button><button class="ghost" onclick="closeModal()">取消</button></div>
+    </div></div>`;
+}
+
+async function createGroup() {
+  const title = document.getElementById('groupTitle').value.trim();
+  const memberIds = [...document.querySelectorAll('input[name="gm"]:checked')].map(x => x.value);
+  try {
+    const d = await api('/conversations/group', { method: 'POST', body: { title, memberIds } });
+    closeModal();
+    await refreshConversations();
+    switchSideTab('conv');
+    await openConversation(d.conversation.id);
+  } catch (e) { alert(e.message); }
+}
+
+(async function init() {
+  renderHeader();
+  if (token) {
+    try {
+      const d = await api('/me'); me = d.user;
+      await enterApp();
+    } catch { localStorage.removeItem('summer_web_token'); token = ''; }
+  }
+})();
+</script>
+</body>
+</html>

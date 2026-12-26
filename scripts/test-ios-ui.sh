@@ -50,6 +50,8 @@ xcodebuild -project Summer.xcodeproj -scheme Summer -configuration Debug \
   -sdk iphonesimulator -destination "id=$UDID" \
   -derivedDataPath "${DERIVED_DATA_PATH:-/tmp/summer-derived}" \
   -resultBundlePath "$RESULT" \
+  -collect-test-diagnostics never \
+  -only-testing:SummerUITests/SummerUITests \
   OTHER_SWIFT_FLAGS='$(inherited) -disable-sandbox' \
   CODE_SIGNING_ALLOWED=NO test
 

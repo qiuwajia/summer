@@ -1,0 +1,17 @@
+{
+  "name": "summer-chat-server",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Summer 实时社交聊天后端：邮箱密码认证、好友关系、单聊与群聊、WebSocket 实时推送",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

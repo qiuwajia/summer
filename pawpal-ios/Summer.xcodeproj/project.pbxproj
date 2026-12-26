@@ -42,6 +42,7 @@
 		1129B6A53940C88B539F2B2B /* Summer */ = {
 			isa = PBXGroup;
 			children = (
+			B19CCEB2C7B63F26729F1D84 /* CloudModels.swift */,
 			1F370034EC428C1971976F2A /* DiscoveryFilter.swift */,
 			9EE3483525AB456FA394F259 /* EXIFReader.swift */,
 			C385D08F87334D306B2D336D /* FootprintModels.swift */,
@@ -51,9 +52,15 @@
 			40AF32D9B5B19B83EF19E09C /* SeedData.swift */,
 			38C072E2D16DBA04FC65461C /* LocalRepository.swift */,
 			B3C1DFCE8A09E70E783BF768 /* Repository.swift */,
+			7A6FFCB4AA5668196CAC0F70 /* CloudAPIClient.swift */,
+			CEE9EFA14A99B1C3FBAF7538 /* KeychainTokenStore.swift */,
+			F3292A3DD7EB21E25A4BA99D /* RealtimeSocketClient.swift */,
 			37C3546B53CD326FF258E1E9 /* SummerApp.swift */,
 			38FD7EB2FC23A4D1D607417E /* AppState.swift */,
+			D3B14508D5C64DBCE008375D /* CloudChatStore.swift */,
 			76447CCF7AB6F15C114BE564 /* QuestEngine.swift */,
+			89E1B8D5915AA1B59118FA82 /* CloudChatView.swift */,
+			B729603ACC1A0D4DC2933A14 /* CloudSocialViews.swift */,
 			CDC0E6A4C93872052D91D809 /* Components.swift */,
 			D5C32F990842EC34F115F995 /* ContentView.swift */,
 			607BBD90A24BDB15CF1A7B5A /* DiscoverView.swift */,
@@ -81,6 +88,10 @@
 		12A4F88C94E4F9182D271009 /* DiscoverySheets.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 37F3341D11CCC90E297D83F8 /* DiscoverySheets.swift */;
+		};
+		174616198538BDABE960BE69 /* KeychainTokenStore.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = CEE9EFA14A99B1C3FBAF7538 /* KeychainTokenStore.swift */;
 		};
 		1B9C25F61C7C929FCC239967 /* SeedData.swift */ = {
 			isa = PBXBuildFile;
@@ -230,7 +241,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			7E6E7D1D2E66B34E06BEFA40 /* SummerUITests.swift in Sources */,
+			7E0E08F225527DB02BC0704D /* CloudChatUITests.swift in Sources */, 7E6E7D1D2E66B34E06BEFA40 /* SummerUITests.swift in Sources */,
 		);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -241,9 +252,14 @@
 		);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4637CC176AB07F4DF6B28C05 /* CloudAPIClient.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 7A6FFCB4AA5668196CAC0F70 /* CloudAPIClient.swift */;
+		};
 		46E2F6E4A02F03F2B8FB9DCE /* SummerUITests */ = {
 			isa = PBXGroup;
 			children = (
+			F634255C44D06896E17DB929 /* CloudChatUITests.swift */,
 			7EFD2C425DF6A8F7917FD8A3 /* SummerUITests.swift */,
 		);
 			path = "SummerUITests";
@@ -320,6 +336,10 @@
 			name = "DiscoverView.swift";
 			path = "Views/DiscoverView.swift";
 			sourceTree = "<group>";
+		};
+		6117051C3DD0B22F2DB1833A /* RealtimeSocketClient.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = F3292A3DD7EB21E25A4BA99D /* RealtimeSocketClient.swift */;
 		};
 		61CDB23D2931E17E8D3CAB71 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -473,11 +493,18 @@
 			path = "Assets.xcassets";
 			sourceTree = "<group>";
 		};
+		7A6FFCB4AA5668196CAC0F70 /* CloudAPIClient.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CloudAPIClient.swift";
+			path = "Services/CloudAPIClient.swift";
+			sourceTree = "<group>";
+		};
 		7A70D71C385290AF96BF1031 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			21AE1A8C2E329100173BD045 /* DiscoveryFilter.swift in Sources */, 01D8526C816BDBE0299223C6 /* EXIFReader.swift in Sources */, 7676779814FE82288D50ECA2 /* FootprintModels.swift in Sources */, D887618205E56850487E4DBA /* Models.swift in Sources */, 41BBD74F2686291B0AD04323 /* NotificationService.swift in Sources */, 8ACDC67C2B93F338D60165DD /* QuestModels.swift in Sources */, 1B9C25F61C7C929FCC239967 /* SeedData.swift in Sources */, E346EBAAE8024486A8795604 /* LocalRepository.swift in Sources */, BEA6612143A551437E39DB9A /* Repository.swift in Sources */, 38376ED0D5DF71BC7BD575C6 /* SummerApp.swift in Sources */, 277E80F062FCB138CB4429DC /* AppState.swift in Sources */, 499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift in Sources */, 0F372F5B840ED2C929F1C750 /* Components.swift in Sources */, E73B96205D55E42103B8AE66 /* ContentView.swift in Sources */, 8ECEFDCD82AD0E573DB7F161 /* DiscoverView.swift in Sources */, 12A4F88C94E4F9182D271009 /* DiscoverySheets.swift in Sources */, B16F0788FA578BAFA0DE11AC /* FootprintsView.swift in Sources */, A3F653300CECC4FEEE97174E /* MapView.swift in Sources */, 41CEDECD48F374FE8A123E79 /* MessagesView.swift in Sources */, 320C0F2FC8BCE35B484D8934 /* PostView.swift in Sources */, E42A7735E180FAD1D0D760C8 /* ProfileSubviews.swift in Sources */, 549D55CDDCC54CF8B81B31ED /* ProfileView.swift in Sources */, 936A368C8296D785C96BF783 /* QuestCenterView.swift in Sources */, 7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift in Sources */,
+			966AB9249D80396DB2BAD91A /* CloudModels.swift in Sources */, 21AE1A8C2E329100173BD045 /* DiscoveryFilter.swift in Sources */, 01D8526C816BDBE0299223C6 /* EXIFReader.swift in Sources */, 7676779814FE82288D50ECA2 /* FootprintModels.swift in Sources */, D887618205E56850487E4DBA /* Models.swift in Sources */, 41BBD74F2686291B0AD04323 /* NotificationService.swift in Sources */, 8ACDC67C2B93F338D60165DD /* QuestModels.swift in Sources */, 1B9C25F61C7C929FCC239967 /* SeedData.swift in Sources */, E346EBAAE8024486A8795604 /* LocalRepository.swift in Sources */, BEA6612143A551437E39DB9A /* Repository.swift in Sources */, 4637CC176AB07F4DF6B28C05 /* CloudAPIClient.swift in Sources */, 174616198538BDABE960BE69 /* KeychainTokenStore.swift in Sources */, 6117051C3DD0B22F2DB1833A /* RealtimeSocketClient.swift in Sources */, 38376ED0D5DF71BC7BD575C6 /* SummerApp.swift in Sources */, 277E80F062FCB138CB4429DC /* AppState.swift in Sources */, E9CC4EB3C5DE86D764FBC633 /* CloudChatStore.swift in Sources */, 499B8DC9A0C9A9B83B5B9F49 /* QuestEngine.swift in Sources */, C944A4BD6E231785F0517317 /* CloudChatView.swift in Sources */, E977F59FD0809D72A6C8ECEF /* CloudSocialViews.swift in Sources */, 0F372F5B840ED2C929F1C750 /* Components.swift in Sources */, E73B96205D55E42103B8AE66 /* ContentView.swift in Sources */, 8ECEFDCD82AD0E573DB7F161 /* DiscoverView.swift in Sources */, 12A4F88C94E4F9182D271009 /* DiscoverySheets.swift in Sources */, B16F0788FA578BAFA0DE11AC /* FootprintsView.swift in Sources */, A3F653300CECC4FEEE97174E /* MapView.swift in Sources */, 41CEDECD48F374FE8A123E79 /* MessagesView.swift in Sources */, 320C0F2FC8BCE35B484D8934 /* PostView.swift in Sources */, E42A7735E180FAD1D0D760C8 /* ProfileSubviews.swift in Sources */, 549D55CDDCC54CF8B81B31ED /* ProfileView.swift in Sources */, 936A368C8296D785C96BF783 /* QuestCenterView.swift in Sources */, 7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift in Sources */,
 		);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -491,6 +518,10 @@
 		7D6CCE395C32E28D31E00585 /* WalkDetailSheet.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 021FAF32D04D72B75184ACEF /* WalkDetailSheet.swift */;
+		};
+		7E0E08F225527DB02BC0704D /* CloudChatUITests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = F634255C44D06896E17DB929 /* CloudChatUITests.swift */;
 		};
 		7E6E7D1D2E66B34E06BEFA40 /* SummerUITests.swift */ = {
 			isa = PBXBuildFile;
@@ -517,6 +548,13 @@
 			path = "Views/FootprintsView.swift";
 			sourceTree = "<group>";
 		};
+		89E1B8D5915AA1B59118FA82 /* CloudChatView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CloudChatView.swift";
+			path = "Views/CloudChatView.swift";
+			sourceTree = "<group>";
+		};
 		8ACDC67C2B93F338D60165DD /* QuestModels.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 71FDD9F97525F1DEAFBA7B40 /* QuestModels.swift */;
@@ -528,6 +566,10 @@
 		936A368C8296D785C96BF783 /* QuestCenterView.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 602F91D17D5BCA768EC4C990 /* QuestCenterView.swift */;
+		};
+		966AB9249D80396DB2BAD91A /* CloudModels.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B19CCEB2C7B63F26729F1D84 /* CloudModels.swift */;
 		};
 		9EE3483525AB456FA394F259 /* EXIFReader.swift */ = {
 			isa = PBXFileReference;
@@ -548,11 +590,25 @@
 			isa = PBXBuildFile;
 			fileRef = 86747231DD860ECEBDA00A11 /* FootprintsView.swift */;
 		};
+		B19CCEB2C7B63F26729F1D84 /* CloudModels.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CloudModels.swift";
+			path = "Models/CloudModels.swift";
+			sourceTree = "<group>";
+		};
 		B3C1DFCE8A09E70E783BF768 /* Repository.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			name = "Repository.swift";
 			path = "Repositories/Repository.swift";
+			sourceTree = "<group>";
+		};
+		B729603ACC1A0D4DC2933A14 /* CloudSocialViews.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CloudSocialViews.swift";
+			path = "Views/CloudSocialViews.swift";
 			sourceTree = "<group>";
 		};
 		BEA6612143A551437E39DB9A /* Repository.swift */ = {
@@ -573,11 +629,29 @@
 		);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C944A4BD6E231785F0517317 /* CloudChatView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 89E1B8D5915AA1B59118FA82 /* CloudChatView.swift */;
+		};
 		CDC0E6A4C93872052D91D809 /* Components.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			name = "Components.swift";
 			path = "Views/Components.swift";
+			sourceTree = "<group>";
+		};
+		CEE9EFA14A99B1C3FBAF7538 /* KeychainTokenStore.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "KeychainTokenStore.swift";
+			path = "Services/KeychainTokenStore.swift";
+			sourceTree = "<group>";
+		};
+		D3B14508D5C64DBCE008375D /* CloudChatStore.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CloudChatStore.swift";
+			path = "ViewModels/CloudChatStore.swift";
 			sourceTree = "<group>";
 		};
 		D5C32F990842EC34F115F995 /* ContentView.swift */ = {
@@ -641,6 +715,14 @@
 			isa = PBXBuildFile;
 			fileRef = D5C32F990842EC34F115F995 /* ContentView.swift */;
 		};
+		E977F59FD0809D72A6C8ECEF /* CloudSocialViews.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B729603ACC1A0D4DC2933A14 /* CloudSocialViews.swift */;
+		};
+		E9CC4EB3C5DE86D764FBC633 /* CloudChatStore.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = D3B14508D5C64DBCE008375D /* CloudChatStore.swift */;
+		};
 		EA764276CAB4A160FA954217 /* Summer */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DBA915C7E8251A8AB92F594A /* Build configuration list for PBXNativeTarget "Summer" */;
@@ -657,6 +739,20 @@
 			productName = "Summer";
 			productReference = 6EAE056A08BF395F7E4982C0 /* Summer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F3292A3DD7EB21E25A4BA99D /* RealtimeSocketClient.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "RealtimeSocketClient.swift";
+			path = "Services/RealtimeSocketClient.swift";
+			sourceTree = "<group>";
+		};
+		F634255C44D06896E17DB929 /* CloudChatUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = "CloudChatUITests.swift";
+			path = "CloudChatUITests.swift";
+			sourceTree = "<group>";
 		};
 		FBC7F5709EA768166488A0D1 /* Debug */ = {
 			isa = XCBuildConfiguration;

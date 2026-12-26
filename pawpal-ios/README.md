@@ -12,7 +12,7 @@
 - `scripts/test-ios-state.sh`：30 项业务/状态/持久化断言全部通过
 - `scripts/test-ios-ui.sh`：`SummerUITests` 在模拟器中真实点击完成自定义档案、足迹、搜索与任务跳转端到端测试（TEST SUCCEEDED）
 
-Xcode 许可已同意，项目可直接在 Xcode 中打开运行。自 v0.3.0 起，原生版已不再停留在按钮只弹 Toast 的原型状态，核心业务数据均在本地持久化闭环。
+Xcode 许可已同意，项目可直接在 Xcode 中打开运行。自 v0.3.0 起，原生版的狗狗档案、活动、足迹等核心本地业务不再只弹 Toast；自 v0.4.0 起，「消息」Tab 已接入真实自建聊天后端（`../server/`），支持邮箱密码登录、加好友、单聊/群聊与 WebSocket 实时互发。
 
 ### 曾经的"一打开就闪退"问题及修复
 
@@ -53,20 +53,28 @@ Summer/
 │   ├── EXIFReader.swift         ImageIO 解析照片 GPS 与拍摄时间
 │   ├── FootprintModels.swift    足迹模型与独立本地存储（坐标模糊）
 │   ├── DiscoveryFilter.swift    搜索/筛选/区域/隐私/通知模型与纯函数逻辑
-│   └── NotificationService.swift 本地推送提醒调度与提醒时间解析
+│   ├── NotificationService.swift 本地推送提醒调度与提醒时间解析
+│   └── CloudModels.swift        云端用户/会话/消息/好友申请 DTO、WS 事件解析与按 id 去重合并器
 ├── Repositories/
-│   ├── Repository.swift         存储协议、AppData 与 InMemoryRepository
+│   ├── Repository.swift         本地业务存储协议、AppData 与 InMemoryRepository
 │   └── LocalRepository.swift    本地 JSON 持久化（损坏文件自动备份）
+├── Services/
+│   ├── KeychainTokenStore.swift Keychain 读写会话 token
+│   ├── CloudAPIClient.swift     HTTP REST 客户端与服务器地址解析（区分模拟器/真机默认地址）
+│   └── RealtimeSocketClient.swift URLSessionWebSocketTask 长连接、重连与心跳
 ├── ViewModels/
-│   ├── AppState.swift           全局状态、业务闭环与通知/深链状态
-│   └── QuestEngine.swift        任务引擎
+│   ├── AppState.swift           本地业务全局状态、业务闭环与通知/深链状态
+│   ├── QuestEngine.swift        任务引擎
+│   └── CloudChatStore.swift     云端社交状态机（登录、好友、会话、消息缓存与 WS 事件）
 └── Views/
-    ├── ContentView.swift        TabBar、深链分发与全局弹窗路由
+    ├── ContentView.swift        TabBar（含消息未读/申请角标）、深链分发与全局弹窗路由
     ├── DiscoverView.swift       发现页（搜索/筛选/区域/通知入口）
     ├── DiscoverySheets.swift    搜索、筛选、区域选择弹窗
     ├── MapView.swift            地图页（MapKit 原生）
     ├── PostView.swift           发起遛狗局（支持预填地点与可见性）
-    ├── MessagesView.swift       消息与聊天
+    ├── MessagesView.swift       消息主页（云端会话/好友/申请列表与服务器设置入口）
+    ├── CloudChatView.swift      实时单聊/群聊气泡页与群信息弹窗
+    ├── CloudSocialViews.swift   登录注册页、搜索加好友、建群弹窗与服务器地址设置
     ├── ProfileView.swift        个人中心
     ├── ProfileSubviews.swift    档案管理、我的活动、隐私/通知/通用设置、通知中心
     ├── FootprintsView.swift     「我和狗狗 · 足迹」（地图轨迹、PhotosPicker、手动补点）
@@ -74,7 +82,8 @@ Summer/
     ├── WalkDetailSheet.swift    活动详情
     └── PlaceDetailSheet.swift   场所详情（在 ContentView.swift 内）
 SummerUITests/
-└── SummerUITests.swift          XCUITest 端到端测试
+├── SummerUITests.swift          本地业务 XCUITest 端到端测试
+└── CloudChatUITests.swift       纯 UI 实时社交聊天 XCUITest（对端由 Mac 端编排器扮演）
 ```
 
 ## 本地测试与验证脚本
@@ -91,7 +100,13 @@ bash scripts/test-ios-state.sh
 # 3. XCUITest 模拟器端到端测试（自动清数据重装，保证可重复）
 bash scripts/test-ios-ui.sh <模拟器UDID>
 
-# 4. 向模拟器相册导入 3 张带真实 EXIF GPS 的照片，用于手动测试「从照片生成足迹」
+# 4. 云端聊天模型、WS 事件解析与 URL 地址解析测试（无需模拟器）
+bash scripts/test-ios-cloud.sh
+
+# 5. 云端好友申请 -> 实时私聊 -> 建群发消息的端到端测试（自起独立测试后端与 Bob WS 探针）
+bash scripts/test-ios-cloud-ui.sh <模拟器UDID>
+
+# 6. 向模拟器相册导入 3 张带真实 EXIF GPS 的照片，用于手动测试「从照片生成足迹」
 bash scripts/seed-sim-photos.sh <模拟器UDID>
 ```
 
@@ -111,23 +126,18 @@ bash scripts/seed-sim-photos.sh <模拟器UDID>
 - **发现**：附近遛狗局、一键报名（安排本地出行提醒）、推荐场所、附近狗友打招呼（受隐私开关控制）；搜索（活动/场所/狗友）、距离/时间/犬型筛选、区域切换均真实生效并持久化
 - **地图**：原生 MapKit，狗狗与场所标注、附近活动卡片、发起入口
 - **发起**：选狗狗/类型/地点/时间/人数/可见性（公开/仅好友/私密真实生效），支持场所详情预填地点发起，发布后写入本地
-- **消息**：会话列表、聊天详情、发送消息（触发任务）；活动详情「聊天」直接跳转到消息 Tab
+- **消息**：接入真实聊天后端（启动 `../server/` 即可）：邮箱密码注册登录、服务器地址可配置、搜索狗友发好友申请、WebSocket 实时申请角标、同意后自动建单聊、双向实时私聊、勾选好友建群与群成员查看、未读数与 Tab 角标、发送消息继续触发 `sendChat` 任务；历史演示 `Chat` 不再作为消息主页数据源
 - **我的**：新增/删除狗狗档案（至少保留 1 只）、我发起的/我报名的活动列表（取消/删除）、通知中心、隐私设置、本地通知设置（含系统权限与测试通知）、通用设置（导出 JSON、重置数据）
 - **任务系统**：5 步新手引导链、每日随机 3 任务（按日期种子）、等级、徽章、连续天数、完成飞入提示、升级弹窗；任务按钮跳转对应 Tab/页面
 - **我和狗狗 · 足迹**：读取照片 EXIF 生成地图轨迹与时间线，支持手动补点、关联我的狗狗与可见范围模糊
 
 `AppData` 通过 `LocalRepository` 存到 App Documents 目录的 JSON 中，足迹通过 `FootprintStore` 独立存储在 `summer_footprints_v1.json`，重启后保留；旧版本 JSON 缺少新字段时按字段回退默认值，不会整包丢失进度。
 
-## 如何接入后端（关键扩展点）
+## 后端接入现状与后续扩展点
 
-这是从"演示"变成"真实多人在线"的唯一改动点，界面层无需改动：
-
-1. 新建一个遵守 `Repository` 协议的类（如 `CloudRepository`），实现 `load()` 与 `save()`，内部调用你的后端 API。
-2. 在 `SummerApp.swift` 中把 `AppState()` 改为 `AppState(repository: CloudRepository())`。
-
-`Repository.swift` 已定义好协议，`AppState` 只通过协议读写数据，因此替换实现不影响任何 View。
-
-推荐后端能力：用户认证、遛狗局/报名/消息的实时同步（如 Supabase 或自建 WebSocket 服务）、推送通知（APNs）。
+- **社交与聊天已接真后端**：`SummerApp` 同时注入本地业务 `AppState`（`@StateObject app`）与云端社交 `CloudChatStore`（`@StateObject cloud`）。聊天数据独立走 `CloudAPIClient`（HTTP 写入）+ `RealtimeSocketClient`（WebSocket 推送）+ `KeychainTokenStore`（凭证存储），不经过本地 JSON 整包读写。后端实现与部署说明见 [`../server/README.md`](../server/README.md)。
+- **本地业务仍走 `Repository`**：狗狗档案、遛狗局/报名、隐私/通知偏好仍由 `AppState` 通过 `LocalRepository` 存本地 JSON；若要实现多机同步活动，可扩展 `Repository` 为异步接口或新增云端 ActivityStore。
+- **上线还需要**：APNs 远程推送（App 退到后台时收消息）、内容安全审核与举报/拉黑、活动数据云端同步。
 
 ## 与网页版的差异
 
